@@ -14,8 +14,10 @@ jobs:
           node-version: 22
       - name: Skills name only tools the server has
         run: node scripts/check-tools.js
+      - name: The render gate sends Claude back only when it should
+        run: node scripts/test-render-gate.js
       - name: Manifests are JSON
         run: |
-          for f in .claude-plugin/marketplace.json plugins/parallax/.claude-plugin/plugin.json plugins/parallax/.mcp.json tools.json; do
+          for f in .claude-plugin/marketplace.json plugins/parallax/.claude-plugin/plugin.json plugins/parallax/.mcp.json plugins/parallax/hooks/hooks.json plugins/parallax/evals/mocks/parallax/_tools.json tools.json; do
             node -e "JSON.parse(require('fs').readFileSync('$f', 'utf8'))" || { echo "$f is not valid JSON"; exit 1; }
           done

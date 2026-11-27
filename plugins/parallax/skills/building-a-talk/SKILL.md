@@ -18,7 +18,11 @@ Settle these, from what the person gave you or by asking briefly:
 
 [references/talk-types.md](references/talk-types.md) gives slide counts and shapes for common talk types.
 
-## 2. Find or make the deck
+## 2. Outline first, and stop
+
+Write the outline as slide titles grouped into sections, each slide with its minutes, adding up to the talk's length. Show it to the person, then **end your turn and wait for their answer**: build nothing, not even the deck, until they approve or change it. The only exception is a person who already said to go ahead without approving an outline.
+
+## 3. Find or make the deck, then store the outline
 
 - `list_decks` shows the person's presentations. Work in an existing one when they name it; `deck` takes its id or exact title.
 - `create_deck` makes a new one: blank in a theme, or from a template (`list_templates`). A template already has a theme, layouts and sample content to replace; read it with `get_deck` before changing it.
@@ -26,9 +30,7 @@ Settle these, from what the person gave you or by asking briefly:
 - Set the planned length with `update_deck` (`talkMinutes`).
 - Call `show_deck` once and give the person the link, so they can watch.
 
-## 3. Outline first, with minutes
-
-Write the outline as slide titles grouped into sections, each slide with its minutes, and show it to the person before building. Change it until they agree. Then store it on the slides:
+Then store the outline on the slides:
 
 - `add_slide` with just a `title` and `minutes` for each slide, in order (use `apply_edits` to add them in one go).
 - `update_outline` puts the plan on each slide: `outline` (Markdown list lines: what the slide must show and say), `minutes`, and `section` (set the same section name on every slide of a section).

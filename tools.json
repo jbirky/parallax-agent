@@ -1,6 +1,6 @@
 {
   "server": "parallax account MCP (/mcp)",
-  "from": "parallax-presentations 33fc87a0+phase2",
+  "from": "parallax-presentations 19f51332 (dev)",
   "tools": [
     {
       "name": "list_decks",

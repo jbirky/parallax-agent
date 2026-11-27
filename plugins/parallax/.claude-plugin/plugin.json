@@ -1,6 +1,6 @@
 {
   "name": "parallax",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Build, theme and check Parallax presentations from Claude Code: an outline-first talk workflow, scientific diagrams and math, and the account-level Parallax MCP server.",
   "author": {
     "name": "Jess Birky",

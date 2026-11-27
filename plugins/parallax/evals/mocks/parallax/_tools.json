@@ -1,0 +1,1746 @@
+{
+ "tools": [
+  {
+   "name": "list_decks",
+   "title": "List presentations",
+   "description": "The presentations the person can open, the most recently changed first: each one's id (the deck the other tools take), title, slide count, when it last changed, whose it is (theirs, a team's, or shared with them), and whether it can only be viewed.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Only presentations whose titles have these words in them"
+     },
+     "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "description": "At most this many, the most recently changed first (50 when left out)"
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "create_deck",
+   "title": "Make a presentation",
+   "description": "Make a new presentation of the person's own: a title slide in a theme, or a copy of a template from list_templates with its slides, theme and data. Returns its id, the deck the other tools take, and a link to open it in the editor. Plan an outline with the person before filling it.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "The presentation's title"
+     },
+     "theme": {
+      "type": "string",
+      "enum": [
+       "black",
+       "white",
+       "league",
+       "beige",
+       "sky",
+       "night",
+       "serif",
+       "simple",
+       "solarized",
+       "moon",
+       "dracula",
+       "bauhaus",
+       "pixel",
+       "mission",
+       "turin",
+       "gutter",
+       "lemma",
+       "beamline",
+       "kourou",
+       "ledger",
+       "preprint",
+       "transit",
+       "trace",
+       "prompt",
+       "zenith",
+       "quincunx",
+       "partition",
+       "holdout",
+       "separatrix",
+       "runlevel",
+       "fanout",
+       "cell",
+       "graticule",
+       "eigenstate",
+       "mise",
+       "valence",
+       "quadrille",
+       "inspiral",
+       "parti",
+       "downforce",
+       "parallax",
+       "fabrica",
+       "manifest",
+       "regolith"
+      ],
+      "description": "Its theme (list_themes describes them); black when left out. Not with a template, which has its own."
+     },
+     "template": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9-]+$",
+      "description": "A template to start from, by its slug from list_templates: its slides, theme and data, to change"
+     }
+    },
+    "required": [
+     "title"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "list_templates",
+   "title": "List templates",
+   "description": "The templates create_deck can start from: whole talks in a theme, with their slides, layouts and data, to change into the person's own. Each one's slug, title, theme and what it's for.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "list_themes",
+   "title": "List themes",
+   "description": "The themes a presentation can be in (create_deck, update_deck): each one's id, name, whether it's dark or light, and what it looks like.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_deck",
+   "title": "Read the presentation outline",
+   "description": "The outline of the presentation: its title, size, theme and font, and each slide in the order shown, with its number, id, title, layout, minutes, the kinds of elements on it, and its outline and speaker notes in short. Start here.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "deck"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_theme",
+   "title": "Read the presentation's theme",
+   "description": "The presentation's theme: its base theme, the colors slides show and the deck's own colors, its font and text styles, its stylesheet (themeCss) with any rules left out when it's drawn, and what a stylesheet's rules can target (slides, layouts, text boxes, placeholders and color variables). Read it before setting themeColors or themeCss with update_deck.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "deck"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_slide",
+   "title": "Read a slide",
+   "description": "One slide in full: its layout, section, minutes and background, its outline and speaker notes, and each element back to front with its id, type, position and size in pixels, whether it starts hidden, what clicking or hovering on it does (such as tabs showing and hiding panels), and its contents (text as Markdown, with $\u2026$ for math and [@key] for citations). Ends with warnings for elements past the slide's edges and text boxes that overlap while both show.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     },
+     "slide": {
+      "description": "The slide: its number as shown (1 is the first) or its id from get_deck",
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1
+       },
+       {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+       }
+      ]
+     }
+    },
+    "required": [
+     "deck",
+     "slide"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "render_slide",
+   "title": "See a slide",
+   "description": "A picture of one slide as it looks when presented, with all its steps shown, for checking layout after changing it: text that overflows or wraps badly, overlaps, and how diagrams and graphs came out. It takes several seconds, so check the slides you changed rather than every slide.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     },
+     "slide": {
+      "description": "The slide: its number as shown (1 is the first) or its id from get_deck",
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1
+       },
+       {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+       }
+      ]
+     }
+    },
+    "required": [
+     "deck",
+     "slide"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "render_deck",
+   "title": "See the whole presentation",
+   "description": "A picture of every slide at once, small and numbered, as presented with all their steps shown: for reviewing a deck's flow, consistency and density in one look, before checking single slides closely with render_slide. Up to 30 slides a picture; give from and to for a longer deck. It takes a few seconds a slide.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     },
+     "from": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The first slide to show, by number (1 when left out)"
+     },
+     "to": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The last slide to show, by number; at most 30 slides a picture"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "deck"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "check_deck",
+   "title": "Check the presentation",
+   "description": "Problems on every slide, found without drawing it: elements past the slide's edges, text boxes that overlap, slides with no title, too many words, text set too small, images without alt text, citations the bibliography doesn't have, content slides without speaker notes, and the slides' minutes against the talk's length. Quick: use it first when reviewing, then look with render_deck.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "deck"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "show_deck",
+   "title": "Show the presentation",
+   "description": "A link for the person to open the presentation in the Parallax editor, where they see your changes as you make them, and its outline, as get_deck gives. Give them the link when you start changing a presentation.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     },
+     "slide": {
+      "description": "A slide to open at: its number as shown (1 is the first) or its id from get_deck. Leave out to open at the first slide.",
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1
+       },
+       {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+       }
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "deck"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_element_guide",
+   "title": "Read how to add an element",
+   "description": "How to write the spec add_element takes for a graph, equation, table, code block, LaTeX picture, timeline, HTML embed or diagram: its fields, grammar, templates and an example. Without a type, lists the types. Types: graph, equation, table, code, latex, timeline, html, circuit, feynman, logic, freebody, venn, timing, geometry, periodic, harmonics.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "type": {
+      "type": "string",
+      "enum": [
+       "graph",
+       "equation",
+       "table",
+       "code",
+       "latex",
+       "timeline",
+       "html",
+       "circuit",
+       "feynman",
+       "logic",
+       "freebody",
+       "venn",
+       "timing",
+       "geometry",
+       "periodic",
+       "harmonics"
+      ],
+      "description": "The element type; leave out to list them"
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "list_datasets",
+   "title": "List the datasets",
+   "description": "The datasets linked to the presentation, which its graphs can plot: each one's name, columns with their types and ranges, row count, where its data comes from and how old it is, and its first rows.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "deck"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "request_upload",
+   "title": "Get an address to upload a file",
+   "description": "A one-time address for sending one file from your computer to the presentation, good for 10 minutes: in a terminal, `curl -sS -T <file> <address>`. A picture's answer gives the upload's path, for add_image; a data file (CSV, TSV, JSON) becomes a dataset of the presentation's, which graphs plot by name. For pictures on the web, give add_image their address instead.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     },
+     "filename": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "The file's name, such as figure3.png or results.csv: a picture (.png, .jpg, .jpeg, .gif, .webp, .svg) or data (.csv, .tsv, .json)"
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "For data: the dataset's name, which graphs plot it by (the file's name when left out)"
+     }
+    },
+    "required": [
+     "deck",
+     "filename"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "add_image",
+   "title": "Add a picture",
+   "description": "Add a picture to a slide, with alt text: one sent with request_upload (upload), one on the web (url, fetched once and kept with the presentation), or a small one as base64 (data). With no size it fills the space under the slide's title, keeping its shape. Check it with render_slide.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     },
+     "slide": {
+      "description": "The slide: its number as shown (1 is the first) or its id from get_deck",
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1
+       },
+       {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+       }
+      ]
+     },
+     "upload": {
+      "type": "string",
+      "maxLength": 300,
+      "description": "A picture sent with request_upload: the upload path its answer gave, /uploads/\u2026"
+     },
+     "url": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "A picture on the web, by its https address: the server fetches it once and keeps a copy with the presentation"
+     },
+     "data": {
+      "type": "string",
+      "maxLength": 2796208,
+      "description": "A picture as base64 (PNG, JPEG, GIF, WebP or SVG), up to 2 MB: for small pictures you made yourself"
+     },
+     "alt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "What the picture shows, for people who can't see it"
+     },
+     "fit": {
+      "type": "string",
+      "enum": [
+       "contain",
+       "cover"
+      ],
+      "description": "contain (the whole picture shows, the default) or cover (it fills the box, cropped)"
+     },
+     "x": {
+      "type": "number",
+      "description": "Left edge, in pixels from the slide's left (the slide is 960 wide)"
+     },
+     "y": {
+      "type": "number",
+      "description": "Top edge, in pixels from the slide's top (the slide is 540 tall)"
+     },
+     "width": {
+      "type": "number",
+      "description": "Width in pixels; with no size, it fills the space under a title, keeping its shape"
+     },
+     "height": {
+      "type": "number",
+      "description": "Height in pixels"
+     }
+    },
+    "required": [
+     "deck",
+     "slide",
+     "alt"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "add_dataset",
+   "title": "Add data",
+   "description": "Add data to the presentation as a dataset, from CSV, TSV or JSON text up to 1 MB: graphs plot it by name (get_element_guide with type graph), and it shows under Tools \u203a Datasets. It becomes one of the person's datasets; a name they already use gets _2, _3 added, never replacing theirs. Returns its columns, their ranges and first rows. For a bigger file, use request_upload.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "Its name, which graphs plot it by: letters, digits and underscores (others become underscores)"
+     },
+     "data": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1048576,
+      "description": "The data as text, up to 1 MB, with a header row for CSV and TSV. For a bigger file, use request_upload."
+     },
+     "format": {
+      "type": "string",
+      "enum": [
+       "csv",
+       "tsv",
+       "json"
+      ],
+      "description": "csv (the default), tsv, or json (an array of objects)"
+     }
+    },
+    "required": [
+     "deck",
+     "name",
+     "data"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "update_deck",
+   "title": "Change the presentation",
+   "description": "Change the presentation's title, theme, font, text styles (the size of every slide's titles, headings and body text, and the headings' font and weight), its own colors over the theme's (themeColors), its stylesheet (themeCss, scoped to its slides: read get_theme first), default transition or planned talk length.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "The presentation's title"
+     },
+     "theme": {
+      "type": "string",
+      "enum": [
+       "black",
+       "white",
+       "league",
+       "beige",
+       "sky",
+       "night",
+       "serif",
+       "simple",
+       "solarized",
+       "moon",
+       "dracula",
+       "bauhaus",
+       "pixel",
+       "mission",
+       "turin",
+       "gutter",
+       "lemma",
+       "beamline",
+       "kourou",
+       "ledger",
+       "preprint",
+       "transit",
+       "trace",
+       "prompt",
+       "zenith",
+       "quincunx",
+       "partition",
+       "holdout",
+       "separatrix",
+       "runlevel",
+       "fanout",
+       "cell",
+       "graticule",
+       "eigenstate",
+       "mise",
+       "valence",
+       "quadrille",
+       "inspiral",
+       "parti",
+       "downforce",
+       "parallax",
+       "fabrica",
+       "manifest",
+       "regolith"
+      ],
+      "description": "Its theme: page, text and heading colors when presenting. A new theme clears themeColors unless they are given too."
+     },
+     "font": {
+      "type": "string",
+      "maxLength": 100,
+      "description": "Its font, as a CSS font family list such as \"Georgia, serif\"; \"\" for the default, Arial. It is body text's font, and the headings' unless textStyles gives them one."
+     },
+     "textStyles": {
+      "description": "The size and font of every slide's text, as the Themes panel's Text tab sets them. Only the fields given change; null puts one back to its default, and textStyles: null puts them all back. Text given a size or font of its own keeps it, and layout placeholders still shrink their text to fit. get_deck shows the current sizes.",
+      "anyOf": [
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "h1Size": {
+          "anyOf": [
+           {
+            "type": "number",
+            "minimum": 8,
+            "maximum": 300
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "Heading 1 (section headers, the section-header layout's title), in pixels; default 105"
+         },
+         "h2Size": {
+          "anyOf": [
+           {
+            "type": "number",
+            "minimum": 8,
+            "maximum": 300
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "Heading 2: the slide titles in every other layout, in pixels; default 67.2"
+         },
+         "h3Size": {
+          "anyOf": [
+           {
+            "type": "number",
+            "minimum": 8,
+            "maximum": 300
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "Heading 3 (the comparison layout's column headings), in pixels; default 54.6"
+         },
+         "bodySize": {
+          "anyOf": [
+           {
+            "type": "number",
+            "minimum": 8,
+            "maximum": 300
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "Body text: paragraphs, lists and subtitles, in pixels; default 42. Headings keep their sizes when it changes."
+         },
+         "headingFont": {
+          "anyOf": [
+           {
+            "type": "string",
+            "maxLength": 100
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "The headings' font, as a CSS font family list such as \"'Computer Modern Serif', serif\"; \"\" or null for the same as body text"
+         },
+         "headingWeight": {
+          "anyOf": [
+           {
+            "type": "integer",
+            "enum": [
+             400,
+             500,
+             600,
+             700,
+             800,
+             900
+            ]
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "The headings' weight, 400 (regular) to 900 (black); default 700 (bold)"
+         }
+        }
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "themeColors": {
+      "description": "The deck's own colors over its theme's, as the Themes panel's Customize sets them: background (the page), text, heading, link, and accent (for themeCss, as var(--px-accent)). Hex or rgb() colors. Only the fields given change; null puts one back to the theme's, and themeColors: null puts them all back. Slides with a background of their own keep colors that show on it.",
+      "anyOf": [
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "background": {
+          "anyOf": [
+           {
+            "type": "string",
+            "maxLength": 40
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "text": {
+          "anyOf": [
+           {
+            "type": "string",
+            "maxLength": 40
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "heading": {
+          "anyOf": [
+           {
+            "type": "string",
+            "maxLength": 40
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "link": {
+          "anyOf": [
+           {
+            "type": "string",
+            "maxLength": 40
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "accent": {
+          "anyOf": [
+           {
+            "type": "string",
+            "maxLength": 40
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        }
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "themeCss": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 50000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The deck's stylesheet, as the Themes panel's CSS tab holds it, replacing what is there; \"\" or null for none. It shows in the editor and when presenting. Every rule is scoped to a slide (.px-slide), so it styles slides only; read get_theme first for what rules can target. The reply lists rules left out, with their lines. Check the result with render_slide."
+     },
+     "transition": {
+      "type": "string",
+      "enum": [
+       "none",
+       "fade",
+       "slide",
+       "convex",
+       "concave",
+       "zoom",
+       "differential-rotation"
+      ],
+      "description": "How slides change when presenting"
+     },
+     "talkMinutes": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 600,
+      "description": "How long the talk is meant to run, in minutes"
+     }
+    },
+    "required": [
+     "deck"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "add_slide",
+   "title": "Add a slide",
+   "description": "Add a slide in a layout, with its placeholders filled: title, subtitle and body as Markdown. It goes after the slide you name (0 for first), or at the end. Layouts and their placeholders: blank (nothing to fill); title (title, subtitle); title-content (title, body); two-column (title, 2 bodies); image-text (title, body); section-header (title, subtitle); three-column (title, 3 bodies); comparison (title, 2 subtitles, 2 bodies); big-number (title, subtitle); system-axial (title, subtitle, body); system-bilateral (title, subtitle, body); system-grid (title, 6 bodies); system-modular (title, body); system-transitional (title, subtitle, 2 bodies); system-radial (5 bodies).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     },
+     "layout": {
+      "type": "string",
+      "enum": [
+       "blank",
+       "title",
+       "title-content",
+       "two-column",
+       "image-text",
+       "section-header",
+       "three-column",
+       "comparison",
+       "big-number",
+       "system-axial",
+       "system-bilateral",
+       "system-grid",
+       "system-modular",
+       "system-transitional",
+       "system-radial"
+      ],
+      "description": "Its layout; title-content if left out. Placeholders: blank (nothing to fill); title (title, subtitle); title-content (title, body); two-column (title, 2 bodies); image-text (title, body); section-header (title, subtitle); three-column (title, 3 bodies); comparison (title, 2 subtitles, 2 bodies); big-number (title, subtitle); system-axial (title, subtitle, body); system-bilateral (title, subtitle, body); system-grid (title, 6 bodies); system-modular (title, body); system-transitional (title, subtitle, 2 bodies); system-radial (5 bodies)"
+     },
+     "after": {
+      "description": "The slide it goes after, by number or id; 0 puts it first",
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 0
+       },
+       {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+       }
+      ]
+     },
+     "title": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "The title, as one line of Markdown (math and citations work)"
+     },
+     "subtitle": {
+      "description": "Subtitle text; a list fills several subtitle placeholders in reading order (the comparison layout's two column headings)",
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 20000
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "maxLength": 20000
+        },
+        "minItems": 1,
+        "maxItems": 6
+       }
+      ]
+     },
+     "body": {
+      "description": "Body text as Markdown: \"- \" bullets, paragraphs, **bold**, $math$, [@citations]. A list of strings fills several body placeholders in reading order (two-column, three-column, comparison).",
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 20000
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "maxLength": 20000
+        },
+        "minItems": 1,
+        "maxItems": 6
+       }
+      ]
+     },
+     "notes": {
+      "type": "string",
+      "maxLength": 20000,
+      "description": "Speaker notes, as plain text"
+     },
+     "minutes": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 120,
+      "description": "Minutes planned for the slide"
+     }
+    },
+    "required": [
+     "deck"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "update_slide",
+   "title": "Change a slide",
+   "description": "Change a slide: its layout (its title and text move into the new layout's placeholders), its title, subtitle and body placeholders (Markdown, replacing what's there), its speaker notes, planned minutes or background color.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     },
+     "slide": {
+      "description": "The slide: its number as get_deck shows it (1 is the first) or its id",
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1
+       },
+       {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+       }
+      ]
+     },
+     "layout": {
+      "type": "string",
+      "enum": [
+       "blank",
+       "title",
+       "title-content",
+       "two-column",
+       "image-text",
+       "section-header",
+       "three-column",
+       "comparison",
+       "big-number",
+       "system-axial",
+       "system-bilateral",
+       "system-grid",
+       "system-modular",
+       "system-transitional",
+       "system-radial"
+      ],
+      "description": "A new layout: its title and text move into the new placeholders, as Slide \u203a Change layout does"
+     },
+     "title": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "The title, as one line of Markdown (math and citations work)"
+     },
+     "subtitle": {
+      "description": "Subtitle text; a list fills several subtitle placeholders in reading order (the comparison layout's two column headings)",
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 20000
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "maxLength": 20000
+        },
+        "minItems": 1,
+        "maxItems": 6
+       }
+      ]
+     },
+     "body": {
+      "description": "Body text as Markdown: \"- \" bullets, paragraphs, **bold**, $math$, [@citations]. A list of strings fills several body placeholders in reading order (two-column, three-column, comparison).",
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 20000
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "maxLength": 20000
+        },
+        "minItems": 1,
+        "maxItems": 6
+       }
+      ]
+     },
+     "notes": {
+      "type": "string",
+      "maxLength": 20000,
+      "description": "Speaker notes, as plain text, replacing what is there"
+     },
+     "minutes": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 120,
+      "description": "Minutes planned for the slide; 0 for none"
+     },
+     "background": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "A background color such as \"#0b1021\", or \"theme\" for the theme's own"
+     }
+    },
+    "required": [
+     "deck",
+     "slide"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "move_slide",
+   "title": "Move a slide",
+   "description": "Move a slide to after another slide, or to the start with after: 0.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     },
+     "slide": {
+      "description": "The slide: its number as get_deck shows it (1 is the first) or its id",
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1
+       },
+       {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+       }
+      ]
+     },
+     "after": {
+      "description": "The slide it goes after, by number or id; 0 puts it first",
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 0
+       },
+       {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+       }
+      ]
+     }
+    },
+    "required": [
+     "deck",
+     "slide",
+     "after"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "delete_slide",
+   "title": "Delete a slide",
+   "description": "Delete a slide and everything on it.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     },
+     "slide": {
+      "description": "The slide: its number as get_deck shows it (1 is the first) or its id",
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1
+       },
+       {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+       }
+      ]
+     }
+    },
+    "required": [
+     "deck",
+     "slide"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "add_element",
+   "title": "Add an element",
+   "description": "Add an element to a slide, at a position in pixels on the 960\u00d7540 slide: a text box (Markdown, shrinking to fit its box), a shape, or a graph, equation, table, code block, LaTeX picture, timeline, HTML embed or diagram from its spec (or a diagram's template), as get_element_guide describes. For titles and body text, use the slide's layout placeholders instead (add_slide, update_slide).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     },
+     "slide": {
+      "description": "The slide: its number as get_deck shows it (1 is the first) or its id",
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1
+       },
+       {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+       }
+      ]
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "text",
+       "shape",
+       "graph",
+       "equation",
+       "table",
+       "code",
+       "latex",
+       "timeline",
+       "html",
+       "circuit",
+       "feynman",
+       "logic",
+       "freebody",
+       "venn",
+       "timing",
+       "geometry",
+       "periodic",
+       "harmonics"
+      ],
+      "description": "text (a text box, whose text shrinks to fit), shape, or a guided element: graph, equation, table, code, latex, timeline, html, circuit, feynman, logic, freebody, venn, timing, geometry, periodic, harmonics. Read a guided element's guide first (get_element_guide)."
+     },
+     "x": {
+      "type": "number",
+      "minimum": -960,
+      "maximum": 1920,
+      "description": "Left edge, in pixels from the slide's left (the slide is 960 wide)"
+     },
+     "y": {
+      "type": "number",
+      "minimum": -540,
+      "maximum": 1080,
+      "description": "Top edge, in pixels from the slide's top (the slide is 540 tall)"
+     },
+     "width": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 4000,
+      "description": "Width in pixels"
+     },
+     "height": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 4000,
+      "description": "Height in pixels"
+     },
+     "text": {
+      "type": "string",
+      "maxLength": 20000,
+      "description": "A text box's text as Markdown, or a shape's label as plain text"
+     },
+     "shape": {
+      "type": "string",
+      "enum": [
+       "rect",
+       "rounded-rect",
+       "circle",
+       "triangle",
+       "diamond",
+       "arrow-right",
+       "star"
+      ],
+      "description": "For a shape: its outline"
+     },
+     "fill": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "For a shape: its fill, such as \"#6366f1\", \"rgba(0,0,0,0.3)\" or \"none\""
+     },
+     "stroke": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "For a shape: its outline color, or \"none\""
+     },
+     "strokeWidth": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 50,
+      "description": "For a shape: its outline width in pixels"
+     },
+     "textColor": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "For a shape: its label color"
+     },
+     "fontSize": {
+      "type": "number",
+      "minimum": 6,
+      "maximum": 200,
+      "description": "For a shape: its label size in pixels"
+     },
+     "spec": {
+      "type": "object",
+      "description": "For a graph, diagram or other guided element: its fields, as its guide (get_element_guide) says. In update_element, the fields given replace the element's."
+     },
+     "template": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "For a diagram: the template to start from (its guide lists them), changed by spec"
+     }
+    },
+    "required": [
+     "deck",
+     "slide",
+     "type"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "update_element",
+   "title": "Change an element",
+   "description": "Change one element on a slide, by its id from get_slide: move or resize it, turn it, fade it, replace a text box's text (Markdown) or a shape's label, change a shape's look, or change a graph's, table's, HTML embed's or diagram's spec (the fields given replace its own). Images, video, molecules and plugins can be moved and resized but not changed inside.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     },
+     "slide": {
+      "description": "The slide: its number as get_deck shows it (1 is the first) or its id",
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1
+       },
+       {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+       }
+      ]
+     },
+     "element": {
+      "description": "The element: its id from get_slide, or its number in get_slide's list",
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1
+       },
+       {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+       }
+      ]
+     },
+     "x": {
+      "type": "number",
+      "minimum": -960,
+      "maximum": 1920,
+      "description": "Left edge, in pixels from the slide's left (the slide is 960 wide)"
+     },
+     "y": {
+      "type": "number",
+      "minimum": -540,
+      "maximum": 1080,
+      "description": "Top edge, in pixels from the slide's top (the slide is 540 tall)"
+     },
+     "width": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 4000,
+      "description": "Width in pixels"
+     },
+     "height": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 4000,
+      "description": "Height in pixels"
+     },
+     "rotation": {
+      "type": "number",
+      "minimum": -360,
+      "maximum": 360,
+      "description": "Rotation in degrees"
+     },
+     "opacity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Opacity, from 0 to 1"
+     },
+     "text": {
+      "type": "string",
+      "maxLength": 20000,
+      "description": "New text: Markdown for a text box (replacing all its text; inline colors and sizes go), plain text for a shape's label"
+     },
+     "shape": {
+      "type": "string",
+      "enum": [
+       "rect",
+       "rounded-rect",
+       "circle",
+       "triangle",
+       "diamond",
+       "arrow-right",
+       "star"
+      ],
+      "description": "For a shape: its outline"
+     },
+     "fill": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "For a shape: its fill, such as \"#6366f1\", \"rgba(0,0,0,0.3)\" or \"none\""
+     },
+     "stroke": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "For a shape: its outline color, or \"none\""
+     },
+     "strokeWidth": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 50,
+      "description": "For a shape: its outline width in pixels"
+     },
+     "textColor": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "For a shape: its label color"
+     },
+     "fontSize": {
+      "type": "number",
+      "minimum": 6,
+      "maximum": 200,
+      "description": "For a shape: its label size in pixels"
+     },
+     "spec": {
+      "type": "object",
+      "description": "For a graph, diagram or other guided element: its fields, as its guide (get_element_guide) says. In update_element, the fields given replace the element's."
+     },
+     "template": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "For a diagram: the template to start from (its guide lists them), changed by spec"
+     }
+    },
+    "required": [
+     "deck",
+     "slide",
+     "element"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "delete_element",
+   "title": "Delete an element",
+   "description": "Delete one element from a slide.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     },
+     "slide": {
+      "description": "The slide: its number as get_deck shows it (1 is the first) or its id",
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1
+       },
+       {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+       }
+      ]
+     },
+     "element": {
+      "description": "The element: its id from get_slide, or its number in get_slide's list",
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1
+       },
+       {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+       }
+      ]
+     }
+    },
+    "required": [
+     "deck",
+     "slide",
+     "element"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "update_outline",
+   "title": "Change a slide's outline notes",
+   "description": "Change a slide's outline notes (planning notes for the talk, which never show on the slide), its planned minutes, or its section. Never changes what's on the slide.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     },
+     "slide": {
+      "description": "The slide: its number as get_deck shows it (1 is the first) or its id",
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1
+       },
+       {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+       }
+      ]
+     },
+     "outline": {
+      "type": "string",
+      "maxLength": 12000,
+      "description": "The slide's outline notes as Markdown list lines, two spaces of indent a level (\"- Point\\n  - Detail\"); \"\" clears them. They plan the talk and never show on the slide."
+     },
+     "minutes": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 120,
+      "description": "Minutes planned for the slide; 0 for none"
+     },
+     "section": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "The section the slide is in. Every slide of a section carries its name, so set it on each; \"\" for none."
+     }
+    },
+    "required": [
+     "deck",
+     "slide"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "import_beamer",
+   "title": "Add slides from LaTeX Beamer",
+   "description": "Turn LaTeX Beamer source into slides, as the editor's Beamer import does: each frame a slide, with its title, text, math, lists, columns, tables, blocks, code, overlays as steps, and speaker notes from \\note. Give BibTeX for what it cites, and its references join the bibliography. Figures can't come along: they show as empty boxes for the person to fill. Good for a talk you've drafted in LaTeX, or for a person's existing Beamer slides.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     },
+     "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200000,
+      "description": "LaTeX Beamer source: a whole document from \\documentclass{beamer}, or just frames. Macros it defines are expanded; \\input files and figures are not available."
+     },
+     "after": {
+      "description": "The slide it goes after, by number or id; 0 puts it first",
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 0
+       },
+       {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+       }
+      ]
+     },
+     "bibtex": {
+      "type": "string",
+      "maxLength": 200000,
+      "description": "BibTeX entries for what the source \\cite-s, which join the presentation's bibliography"
+     }
+    },
+    "required": [
+     "deck",
+     "source"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "apply_edits",
+   "title": "Make several changes at once",
+   "description": "Make several changes in one go, all or nothing: up to 50 edits, each an object with op (update_deck, add_slide, update_slide, move_slide, delete_slide, add_element, update_element, delete_element, update_outline, import_beamer) and that tool's fields. They run in order, and slide numbers in each are read as the presentation is after the ones before it.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+     },
+     "edits": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "description": "The edits, in order: each an object with op, the name of one of the other change tools, and that tool's fields",
+      "items": {
+       "type": "object",
+       "properties": {
+        "op": {
+         "type": "string",
+         "enum": [
+          "update_deck",
+          "add_slide",
+          "update_slide",
+          "move_slide",
+          "delete_slide",
+          "add_element",
+          "update_element",
+          "delete_element",
+          "update_outline",
+          "import_beamer"
+         ]
+        }
+       },
+       "required": [
+        "op"
+       ]
+      }
+     }
+    },
+    "required": [
+     "deck",
+     "edits"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  }
+ ]
+}

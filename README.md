@@ -46,6 +46,10 @@ Or just ask: "turn my notes in talk.md into a 12-minute conference talk", "add a
 | `scientific-figures` skill, `figure-builder` agent | Turns your data or plotting script into a live Graph (or a picture), readable from the back of the room |
 | MCP server | Parallax's account-level server at `/mcp`: list and make presentations, read and change slides, check a deck and render its slides |
 
+## The render gate
+
+When Claude finishes a turn in which it changed how slides look without looking at them since, a hook sends it back once to render the slides it changed. To turn it off, set `PARALLAX_RENDER_GATE=off` in the environment Claude Code starts in.
+
 ## What Claude can and can't do
 
 With your token, Claude can open the presentations you can, list and make new ones from templates and themes, and change those you can edit. A token made without "Can make and change presentations" only reads. It can add pictures from your computer, from the web or that it makes itself. It can't add video or molecules yet: it leaves a note on the slide for you to add them in the editor.
@@ -61,6 +65,8 @@ If your account is on another Parallax site, set the plugin's **Parallax site** 
 - `node scripts/check-tools.js` checks that every tool the skills name is one the server has, from `tools.json`.
 - `PARALLAX_TOKEN=… node scripts/sync-tools.js` refreshes `tools.json` from a running server.
 - `claude plugin validate plugins/parallax` checks the plugin.
+- `node scripts/test-render-gate.js` tests the render gate.
+- `claude plugin eval plugins/parallax` runs the eval cases in `plugins/parallax/evals/` against mocked Parallax tools (`evals/mocks/parallax/`, with the server's tool list in `_tools.json`). Each case runs three times with and without the plugin; add `--case <name> --runs 1 --ablation none` for a quick check.
 
 ## License
 
