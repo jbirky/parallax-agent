@@ -20,6 +20,7 @@ By id, as `create_deck` and `update_deck` take them. `list_themes` has the full 
 | Particle physics | `beamline` | dark |
 | Quantum mechanics | `eigenstate` | light |
 | Gravitational waves | `inspiral` | light |
+| Planetary science | `regolith` | light |
 | Space science | `kourou` (diagram-led), `zenith` (photo-led) | light, dark |
 | Engineering, design reviews | `mission` | light |
 | Probability and statistics | `quincunx` | light |
@@ -50,4 +51,4 @@ By id, as `create_deck` and `update_deck` take them. `list_themes` has the full 
 | Playful, games | `pixel` | dark |
 | reveal.js classics | `league`, `beige`, `sky`, `serif`, `solarized`, `moon`, `dracula` | mixed |
 
-Themes with moving title or section slides (`inspiral`, `manifest`) move only when presented.
+Themes with moving title or section slides (`inspiral`, `manifest`, `regolith`) move only when presented.
