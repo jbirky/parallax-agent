@@ -1,6 +1,6 @@
 {
   "server": "parallax account MCP (/mcp)",
-  "from": "parallax-presentations 07741961+phase2",
+  "from": "parallax-presentations bdc7ad6e+phase2",
   "tools": [
     {
       "name": "list_decks",
@@ -141,6 +141,42 @@
       ],
       "requires": [
         "deck"
+      ]
+    },
+    {
+      "name": "request_upload",
+      "title": "Get an address to upload a file",
+      "readOnly": false,
+      "takes": [
+        "deck",
+        "filename"
+      ],
+      "requires": [
+        "deck",
+        "filename"
+      ]
+    },
+    {
+      "name": "add_image",
+      "title": "Add a picture",
+      "readOnly": false,
+      "takes": [
+        "deck",
+        "slide",
+        "upload",
+        "url",
+        "data",
+        "alt",
+        "fit",
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "requires": [
+        "deck",
+        "slide",
+        "alt"
       ]
     },
     {

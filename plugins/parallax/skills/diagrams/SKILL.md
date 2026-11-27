@@ -48,4 +48,4 @@ Parallax draws many scientific figures itself, live and editable, so prefer a bu
 
 ## When it can't be built here
 
-Images, video, molecules (3D structures) and community plugins can't be added through these tools yet. Leave a text box describing what goes there and tell the person, who can add it in the editor.
+A figure that exists only as a picture (a photograph, a figure from a paper) goes in with `add_image`; the paper-to-talk skill shows how. Video, molecules (3D structures) and community plugins can't be added through these tools yet: leave a text box describing what goes there and tell the person, who can add it in the editor.

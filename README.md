@@ -25,11 +25,16 @@ To change the token later: `/plugin configure parallax@parallax-agent`, then `/m
 /parallax:new-talk an introduction to RC filters for second-year students, 15 minutes
 ```
 
+```text
+/parallax:from-paper 2401.01234 12 minutes, for my group meeting
+```
+
 Or just ask: "turn my notes in talk.md into a 12-minute conference talk", "add a Feynman diagram for Compton scattering to slide 4", "make my lecture look like a Beamer deck".
 
 | Part | What it does |
 |---|---|
 | `/parallax:new-talk` | Brief, outline with minutes, then the slides, checked |
+| `/parallax:from-paper` | A talk from an arXiv paper or a PDF, with the paper's own figures |
 | `/parallax:review` | Reviews a deck whole and offers ranked fixes |
 | `/parallax:connect` | Checks the connection and says how to fix it |
 | `building-a-talk` skill | The workflow: audience, outline, layouts, notes, checks |
@@ -37,11 +42,12 @@ Or just ask: "turn my notes in talk.md into a 12-minute conference talk", "add a
 | `deck-themes` skill | Picking among Parallax's themes, and adjusting colors, fonts and stylesheets |
 | `math-and-notation` skill | Inline math, annotated equations, derivations, chemistry |
 | `review-a-deck` skill, `deck-reviewer` agent | Checks every slide, looks at the whole deck in one picture, ranks what to fix |
+| `paper-to-talk` skill, `paper-reader` agent | Reads a paper into a talk brief, converts its figures to PNGs, uploads them to slides with credit |
 | MCP server | Parallax's account-level server at `/mcp`: list and make presentations, read and change slides, check a deck and render its slides |
 
 ## What Claude can and can't do
 
-With your token, Claude can open the presentations you can, list and make new ones from templates and themes, and change those you can edit. A token made without "Can make and change presentations" only reads. It can't add images, video or molecules yet: it leaves a note on the slide for you to add them in the editor.
+With your token, Claude can open the presentations you can, list and make new ones from templates and themes, and change those you can edit. A token made without "Can make and change presentations" only reads. It can add pictures from your computer, from the web or that it makes itself. It can't add video or molecules yet: it leaves a note on the slide for you to add them in the editor.
 
 Revoke a token in Parallax under **AI access** at any time; the agent loses access at once.
 

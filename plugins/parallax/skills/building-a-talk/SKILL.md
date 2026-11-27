@@ -57,7 +57,7 @@ Follow [references/slide-rules.md](references/slide-rules.md). The short version
 
 For graphs, diagrams, equations, tables and code, follow the diagrams skill and the math-and-notation skill. An element added without a position lands in the middle of the slide. For a figure under a title, add the slide in `title-content` with no body, read it with `get_slide` to see where the empty body placeholder sits, place the element in that box, then delete the empty placeholder with `delete_element`.
 
-Images, video and molecules can't be added through these tools. Leave a short text box saying what goes there ("Figure 3 from the paper: the light curve") and list them for the person at the end.
+Pictures go in with `add_image`: a file from the person's computer (`request_upload`, then `curl -sS -T <file> <address>`), a picture on the web by its https address, or a small one as base64. Give every picture alt text, and credit pictures that aren't the person's own. Video and molecules can't be added through these tools: leave a short text box saying what goes there and list them for the person at the end.
 
 ## 6. Speaker notes
 
