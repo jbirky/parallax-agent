@@ -1,0 +1,21 @@
+name: Check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Skills name only tools the server has
+        run: node scripts/check-tools.js
+      - name: Manifests are JSON
+        run: |
+          for f in .claude-plugin/marketplace.json plugins/parallax/.claude-plugin/plugin.json plugins/parallax/.mcp.json tools.json; do
+            node -e "JSON.parse(require('fs').readFileSync('$f', 'utf8'))" || { echo "$f is not valid JSON"; exit 1; }
+          done

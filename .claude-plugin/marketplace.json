@@ -1,0 +1,19 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "parallax-agent",
+  "description": "Parallax presentations for Claude Code",
+  "owner": {
+    "name": "Jess Birky",
+    "email": "support@parallax-presentations.com"
+  },
+  "plugins": [
+    {
+      "name": "parallax",
+      "version": "0.1.0",
+      "description": "Build, theme and check Parallax presentations from Claude Code: an outline-first talk workflow, scientific diagrams and math, and the account-level Parallax MCP server.",
+      "source": "./plugins/parallax",
+      "category": "productivity",
+      "homepage": "https://parallax-presentations.com"
+    }
+  ]
+}

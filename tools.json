@@ -1,0 +1,325 @@
+{
+  "server": "parallax account MCP (/mcp)",
+  "from": "parallax-presentations b09e0aba",
+  "tools": [
+    {
+      "name": "list_decks",
+      "title": "List presentations",
+      "readOnly": true,
+      "takes": [
+        "query",
+        "limit"
+      ],
+      "requires": []
+    },
+    {
+      "name": "create_deck",
+      "title": "Make a presentation",
+      "readOnly": false,
+      "takes": [
+        "title",
+        "theme",
+        "template"
+      ],
+      "requires": [
+        "title"
+      ]
+    },
+    {
+      "name": "list_templates",
+      "title": "List templates",
+      "readOnly": true,
+      "takes": [],
+      "requires": []
+    },
+    {
+      "name": "list_themes",
+      "title": "List themes",
+      "readOnly": true,
+      "takes": [],
+      "requires": []
+    },
+    {
+      "name": "get_deck",
+      "title": "Read the presentation outline",
+      "readOnly": true,
+      "takes": [
+        "deck"
+      ],
+      "requires": [
+        "deck"
+      ]
+    },
+    {
+      "name": "get_theme",
+      "title": "Read the presentation's theme",
+      "readOnly": true,
+      "takes": [
+        "deck"
+      ],
+      "requires": [
+        "deck"
+      ]
+    },
+    {
+      "name": "get_slide",
+      "title": "Read a slide",
+      "readOnly": true,
+      "takes": [
+        "deck",
+        "slide"
+      ],
+      "requires": [
+        "deck",
+        "slide"
+      ]
+    },
+    {
+      "name": "render_slide",
+      "title": "See a slide",
+      "readOnly": true,
+      "takes": [
+        "deck",
+        "slide"
+      ],
+      "requires": [
+        "deck",
+        "slide"
+      ]
+    },
+    {
+      "name": "show_deck",
+      "title": "Show the presentation",
+      "readOnly": true,
+      "takes": [
+        "deck",
+        "slide"
+      ],
+      "requires": [
+        "deck"
+      ]
+    },
+    {
+      "name": "get_element_guide",
+      "title": "Read how to add an element",
+      "readOnly": true,
+      "takes": [
+        "type"
+      ],
+      "requires": []
+    },
+    {
+      "name": "list_datasets",
+      "title": "List the datasets",
+      "readOnly": true,
+      "takes": [
+        "deck"
+      ],
+      "requires": [
+        "deck"
+      ]
+    },
+    {
+      "name": "update_deck",
+      "title": "Change the presentation",
+      "readOnly": false,
+      "takes": [
+        "deck",
+        "title",
+        "theme",
+        "font",
+        "textStyles",
+        "themeColors",
+        "themeCss",
+        "transition",
+        "talkMinutes"
+      ],
+      "requires": [
+        "deck"
+      ]
+    },
+    {
+      "name": "add_slide",
+      "title": "Add a slide",
+      "readOnly": false,
+      "takes": [
+        "deck",
+        "layout",
+        "after",
+        "title",
+        "subtitle",
+        "body",
+        "notes",
+        "minutes"
+      ],
+      "requires": [
+        "deck"
+      ]
+    },
+    {
+      "name": "update_slide",
+      "title": "Change a slide",
+      "readOnly": false,
+      "takes": [
+        "deck",
+        "slide",
+        "layout",
+        "title",
+        "subtitle",
+        "body",
+        "notes",
+        "minutes",
+        "background"
+      ],
+      "requires": [
+        "deck",
+        "slide"
+      ]
+    },
+    {
+      "name": "move_slide",
+      "title": "Move a slide",
+      "readOnly": false,
+      "takes": [
+        "deck",
+        "slide",
+        "after"
+      ],
+      "requires": [
+        "deck",
+        "slide",
+        "after"
+      ]
+    },
+    {
+      "name": "delete_slide",
+      "title": "Delete a slide",
+      "readOnly": false,
+      "takes": [
+        "deck",
+        "slide"
+      ],
+      "requires": [
+        "deck",
+        "slide"
+      ]
+    },
+    {
+      "name": "add_element",
+      "title": "Add an element",
+      "readOnly": false,
+      "takes": [
+        "deck",
+        "slide",
+        "type",
+        "x",
+        "y",
+        "width",
+        "height",
+        "text",
+        "shape",
+        "fill",
+        "stroke",
+        "strokeWidth",
+        "textColor",
+        "fontSize",
+        "spec",
+        "template"
+      ],
+      "requires": [
+        "deck",
+        "slide",
+        "type"
+      ]
+    },
+    {
+      "name": "update_element",
+      "title": "Change an element",
+      "readOnly": false,
+      "takes": [
+        "deck",
+        "slide",
+        "element",
+        "x",
+        "y",
+        "width",
+        "height",
+        "rotation",
+        "opacity",
+        "text",
+        "shape",
+        "fill",
+        "stroke",
+        "strokeWidth",
+        "textColor",
+        "fontSize",
+        "spec",
+        "template"
+      ],
+      "requires": [
+        "deck",
+        "slide",
+        "element"
+      ]
+    },
+    {
+      "name": "delete_element",
+      "title": "Delete an element",
+      "readOnly": false,
+      "takes": [
+        "deck",
+        "slide",
+        "element"
+      ],
+      "requires": [
+        "deck",
+        "slide",
+        "element"
+      ]
+    },
+    {
+      "name": "update_outline",
+      "title": "Change a slide's outline notes",
+      "readOnly": false,
+      "takes": [
+        "deck",
+        "slide",
+        "outline",
+        "minutes",
+        "section"
+      ],
+      "requires": [
+        "deck",
+        "slide"
+      ]
+    },
+    {
+      "name": "import_beamer",
+      "title": "Add slides from LaTeX Beamer",
+      "readOnly": false,
+      "takes": [
+        "deck",
+        "source",
+        "after",
+        "bibtex"
+      ],
+      "requires": [
+        "deck",
+        "source"
+      ]
+    },
+    {
+      "name": "apply_edits",
+      "title": "Make several changes at once",
+      "readOnly": false,
+      "takes": [
+        "deck",
+        "edits"
+      ],
+      "requires": [
+        "deck",
+        "edits"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+# Parallax for Claude Code
+
+A Claude Code plugin for [Parallax](https://parallax-presentations.com), the presentation editor for science and teaching. It connects Claude Code to your Parallax account and teaches it to build a talk the way a good speaker would: outline first with minutes, one claim per slide, live diagrams and math instead of pictures, speaker notes, and a check of every slide.
+
+You watch the slides appear in the Parallax editor as Claude works, and a version is saved before each session, so you can undo it from History.
+
+## Install
+
+1. In Parallax, make an AI access token: your avatar on the dashboard › **AI access** › **Make token**. Copy it.
+2. In Claude Code:
+
+   ```text
+   /plugin marketplace add jbirky/parallax-agent
+   /plugin install parallax@parallax-agent
+   ```
+
+   Paste the token when the plugin asks for it. It is stored in your system's credential store, not in a file.
+3. Run `/parallax:connect` to check the connection.
+
+To change the token later: `/plugin configure parallax@parallax-agent`, then `/mcp` to reconnect.
+
+## Use
+
+```text
+/parallax:new-talk an introduction to RC filters for second-year students, 15 minutes
+```
+
+Or just ask: "turn my notes in talk.md into a 12-minute conference talk", "add a Feynman diagram for Compton scattering to slide 4", "make my lecture look like a Beamer deck".
+
+| Part | What it does |
+|---|---|
+| `/parallax:new-talk` | Brief, outline with minutes, then the slides, checked |
+| `/parallax:connect` | Checks the connection and says how to fix it |
+| `building-a-talk` skill | The workflow: audience, outline, layouts, notes, checks |
+| `diagrams` skill | Which built-in element fits a subject: graphs, circuits, Feynman, logic, free-body, Venn, timing, geometry, TikZ |
+| `deck-themes` skill | Picking among Parallax's themes, and adjusting colors, fonts and stylesheets |
+| `math-and-notation` skill | Inline math, annotated equations, derivations, chemistry |
+| MCP server | Parallax's account-level server at `/mcp`: list and make presentations, read and change slides, render a slide to check it |
+
+## What Claude can and can't do
+
+With your token, Claude can open the presentations you can, list and make new ones from templates and themes, and change those you can edit. A token made without "Can make and change presentations" only reads. It can't add images, video or molecules yet: it leaves a note on the slide for you to add them in the editor.
+
+Revoke a token in Parallax under **AI access** at any time; the agent loses access at once.
+
+## Another Parallax site
+
+If your account is on another Parallax site, set the plugin's **Parallax site** option to its address in `/plugin configure parallax@parallax-agent`.
+
+## Developing
+
+- `node scripts/check-tools.js` checks that every tool the skills name is one the server has, from `tools.json`.
+- `PARALLAX_TOKEN=… node scripts/sync-tools.js` refreshes `tools.json` from a running server.
+- `claude plugin validate plugins/parallax` checks the plugin.
+
+## License
+
+MIT. Parallax itself is AGPL-3.0; this plugin only talks to it.

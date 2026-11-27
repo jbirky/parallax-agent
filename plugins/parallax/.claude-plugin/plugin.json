@@ -1,0 +1,28 @@
+{
+  "name": "parallax",
+  "version": "0.1.0",
+  "description": "Build, theme and check Parallax presentations from Claude Code: an outline-first talk workflow, scientific diagrams and math, and the account-level Parallax MCP server.",
+  "author": {
+    "name": "Jess Birky",
+    "email": "support@parallax-presentations.com"
+  },
+  "homepage": "https://parallax-presentations.com",
+  "repository": "https://github.com/jbirky/parallax-agent",
+  "license": "MIT",
+  "keywords": ["presentations", "slides", "talks", "science", "teaching", "mcp"],
+  "userConfig": {
+    "token": {
+      "type": "string",
+      "title": "Parallax AI access token",
+      "description": "A token from Parallax: your avatar on the dashboard, then AI access, then Make token. It starts with plx_pat_.",
+      "sensitive": true,
+      "required": true
+    },
+    "server": {
+      "type": "string",
+      "title": "Parallax site",
+      "description": "The Parallax site your account is on. Change it only for another Parallax site.",
+      "default": "https://parallax-presentations.com"
+    }
+  }
+}
