@@ -30,12 +30,14 @@ Or just ask: "turn my notes in talk.md into a 12-minute conference talk", "add a
 | Part | What it does |
 |---|---|
 | `/parallax:new-talk` | Brief, outline with minutes, then the slides, checked |
+| `/parallax:review` | Reviews a deck whole and offers ranked fixes |
 | `/parallax:connect` | Checks the connection and says how to fix it |
 | `building-a-talk` skill | The workflow: audience, outline, layouts, notes, checks |
 | `diagrams` skill | Which built-in element fits a subject: graphs, circuits, Feynman, logic, free-body, Venn, timing, geometry, TikZ |
 | `deck-themes` skill | Picking among Parallax's themes, and adjusting colors, fonts and stylesheets |
 | `math-and-notation` skill | Inline math, annotated equations, derivations, chemistry |
-| MCP server | Parallax's account-level server at `/mcp`: list and make presentations, read and change slides, render a slide to check it |
+| `review-a-deck` skill, `deck-reviewer` agent | Checks every slide, looks at the whole deck in one picture, ranks what to fix |
+| MCP server | Parallax's account-level server at `/mcp`: list and make presentations, read and change slides, check a deck and render its slides |
 
 ## What Claude can and can't do
 

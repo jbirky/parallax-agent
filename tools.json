@@ -1,6 +1,6 @@
 {
   "server": "parallax account MCP (/mcp)",
-  "from": "parallax-presentations b09e0aba",
+  "from": "parallax-presentations 07741961+phase2",
   "tools": [
     {
       "name": "list_decks",
@@ -85,6 +85,30 @@
       "requires": [
         "deck",
         "slide"
+      ]
+    },
+    {
+      "name": "render_deck",
+      "title": "See the whole presentation",
+      "readOnly": true,
+      "takes": [
+        "deck",
+        "from",
+        "to"
+      ],
+      "requires": [
+        "deck"
+      ]
+    },
+    {
+      "name": "check_deck",
+      "title": "Check the presentation",
+      "readOnly": true,
+      "takes": [
+        "deck"
+      ],
+      "requires": [
+        "deck"
       ]
     },
     {

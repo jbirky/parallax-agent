@@ -65,9 +65,8 @@ Give every content slide `notes`: two to four sentences of what to say, includin
 
 ## 7. Check every slide you changed
 
-- `get_slide` ends with warnings for elements past the slide's edges and text boxes that overlap. Fix them.
-- `render_slide` shows the slide as presented. Look for text shrunk too small to read, crowded figures and clashing colors. It takes several seconds a slide, so render the slides you changed, not the whole deck again and again.
-- Read the whole outline once more with `get_deck`: do the minutes add up to the talk's length, and does every slide serve the one thing?
+- While building, `render_slide` each slide you finish. Look for text shrunk too small to read, crowded figures and clashing colors. `get_slide` ends with warnings for elements past the slide's edges and text boxes that overlap.
+- When the deck is built, review it whole with the review-a-deck skill (in Claude Code, the `deck-reviewer` subagent): `check_deck` for what can be found without looking, `render_deck` for every slide in one picture. Fix the must-fix items before handing over.
 
 ## 8. Hand it over
 
