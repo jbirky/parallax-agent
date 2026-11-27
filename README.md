@@ -43,6 +43,7 @@ Or just ask: "turn my notes in talk.md into a 12-minute conference talk", "add a
 | `math-and-notation` skill | Inline math, annotated equations, derivations, chemistry |
 | `review-a-deck` skill, `deck-reviewer` agent | Checks every slide, looks at the whole deck in one picture, ranks what to fix |
 | `paper-to-talk` skill, `paper-reader` agent | Reads a paper into a talk brief, converts its figures to PNGs, uploads them to slides with credit |
+| `scientific-figures` skill, `figure-builder` agent | Turns your data or plotting script into a live Graph (or a picture), readable from the back of the room |
 | MCP server | Parallax's account-level server at `/mcp`: list and make presentations, read and change slides, check a deck and render its slides |
 
 ## What Claude can and can't do

@@ -1,6 +1,6 @@
 {
   "server": "parallax account MCP (/mcp)",
-  "from": "parallax-presentations bdc7ad6e+phase2",
+  "from": "parallax-presentations 33fc87a0+phase2",
   "tools": [
     {
       "name": "list_decks",
@@ -149,7 +149,8 @@
       "readOnly": false,
       "takes": [
         "deck",
-        "filename"
+        "filename",
+        "name"
       ],
       "requires": [
         "deck",
@@ -177,6 +178,22 @@
         "deck",
         "slide",
         "alt"
+      ]
+    },
+    {
+      "name": "add_dataset",
+      "title": "Add data",
+      "readOnly": false,
+      "takes": [
+        "deck",
+        "name",
+        "data",
+        "format"
+      ],
+      "requires": [
+        "deck",
+        "name",
+        "data"
       ]
     },
     {

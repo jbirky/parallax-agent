@@ -13,8 +13,8 @@ const path = require('path')
 const root = path.join(__dirname, '..')
 const { tools } = JSON.parse(fs.readFileSync(path.join(root, 'tools.json'), 'utf8'))
 const names = new Set(tools.map(t => t.name))
-// snake_case words in backticks that aren't tools
-const NOT_TOOLS = new Set(['user_config'])
+// snake_case words in backticks that aren't tools (an example column name)
+const NOT_TOOLS = new Set(['user_config', 'period_days'])
 
 function files(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {
