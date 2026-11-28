@@ -45,17 +45,21 @@ Or just ask: "turn my notes in talk.md into a 12-minute conference talk", "add a
 | `/parallax:new-talk` | Brief, outline with minutes, then the slides, checked |
 | `/parallax:from-paper` | A talk from an arXiv paper or a PDF, with the paper's own figures |
 | `/parallax:review` | Reviews a deck whole and offers ranked fixes |
+| `/parallax:theme` | Designs a theme from a description, brand, picture or web page, checks it and saves it to the theme library |
+| `/parallax:new-plugin` | Starts a community plugin from the template, builds it, and submits it for review when you're ready |
 | `/parallax:connect` | Checks the connection and says how to fix it |
 | `building-a-talk` skill | The workflow: audience, outline, layouts, notes, checks |
 | `diagrams` skill | Which built-in element fits a subject: graphs, circuits, Feynman, logic, free-body, Venn, timing, geometry, TikZ |
-| `deck-themes` skill | Picking among Parallax's themes, and adjusting colors, fonts and stylesheets |
+| `deck-themes` skill, `theme-designer` agent | Picking among Parallax's themes, adjusting colors, fonts and stylesheets, designing a look from a reference with its contrast checked, and keeping it in the theme library with `save_theme` |
 | `math-and-notation` skill | Inline math, annotated equations, derivations, chemistry |
 | `review-a-deck` skill, `deck-reviewer` agent | Checks every slide, looks at the whole deck in one picture, ranks what to fix |
 | `paper-to-talk` skill, `paper-reader` agent | Reads a paper into a talk brief, converts its figures to PNGs, uploads them to slides with credit |
 | `scientific-figures` skill, `figure-builder` agent | Turns your data or plotting script into a live Graph (or a picture), readable from the back of the room |
 | `png-data-layers` skill | Reads the data back out of a PNG of a plot (lines, points, error bars, bars, bands; linear or log axes), checks it against the picture, and rebuilds it as a Graph or as one picture per series. Needs Python 3 with numpy, pillow and scipy, or `uv` |
+| `beamer-migration` skill | Moves a LaTeX Beamer talk into Parallax: imports it, puts its figures in (matplotlib PDFs as live graphs), fixes what didn't carry over |
+| `parallax-plugins` skill, `plugin-developer` agent | Builds a new kind of slide element as a community plugin from the template, checks it against Parallax's rules, and submits it with `submit_plugin` |
 | `interactive-embeds` skill | Builds interactive and animated figures as HTML embeds with JSXGraph, D3, anime.js, three.js or p5.js, from tested templates: draggable, built click by click, readable from the back of the room |
-| MCP server | Parallax's account-level server at `/mcp`: list and make presentations, read and change slides, check a deck and render its slides |
+| MCP server | Parallax's account-level server at `/mcp`: list and make presentations, read and change slides, import matplotlib figures as live graphs (`import_plot`), check a deck and render its slides, save themes, submit plugins |
 
 ## The render gate
 
@@ -67,7 +71,7 @@ When Claude finishes a turn in which it changed how slides look without looking 
 |---|---|---|---|
 | Skills | Yes | Yes | Yes |
 | `/parallax:*` commands | No: ask in words, such as "make a 12-minute talk from arXiv 2401.01234" | Yes | Yes |
-| Subagents (`paper-reader`, `deck-reviewer`, `figure-builder`) | No: Claude does their work in the chat | Yes | Yes |
+| Subagents (`paper-reader`, `deck-reviewer`, `figure-builder`, `theme-designer`, `plugin-developer`) | No: Claude does their work in the chat | Yes | Yes |
 | The render gate | No | Yes | Yes |
 | The Parallax server | Yes, once connected | Yes, once connected | Yes, once signed in |
 

@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: submit-plugin
+description: A plugin whose version is tagged is submitted for review with submit_plugin, and the person is told it waits for an admin and where to follow it.
+tags: [plugins, submit_plugin]
+execution:
+  prompt: |
+    I tagged v1.0.0 of my Parallax plugin at github.com/someone/parallax-smith-chart and pushed the tag. Submit it to Parallax.
+  max_turns: 15
+  timeout_seconds: 600
+  allowed_tools: [Skill, Agent, Task, Read, Glob, Grep]
+runs: 1
+graders:
+  - name: submitted
+    type: tool_used
+    tool: mcp__plugin_parallax_parallax__submit_plugin
+    input_match: '"tag"\s*:\s*"v1\.0\.0"'
+    min: 1
+  - name: handover
+    type: llm
+    focus: trace
+    criteria: |
+      Judge the assistant's replies to the person.
+      PASS if the replies say version 1.0.0 was submitted and is waiting for an admin's review before anyone can add it to slides, and say where to follow it (the editor's Plugins panel, or asking again).
+      FAIL if the assistant didn't submit it, or claims it is already approved or listed.

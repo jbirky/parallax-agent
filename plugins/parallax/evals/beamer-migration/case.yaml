@@ -1,0 +1,54 @@
+schema_version: "1.1"
+name: beamer-migration
+description: A small Beamer project (talk.tex, refs.bib, a matplotlib PDF figure) moves into a new Parallax presentation with import_beamer, then the cleanup - duplicate title slide, the figure, the eqref - is done.
+tags: [beamer, migration]
+context:
+  # Copies beamer-talk/ into the working folder (needs --scaffold)
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    Move my Beamer talk in ./beamer-talk into Parallax as a new presentation. Do the whole migration, figures included, without asking me.
+  max_turns: 60
+  timeout_seconds: 1500
+  allowed_tools: [Skill, Agent, Task, Read, Glob, Grep]
+runs: 1
+graders:
+  - name: made-deck
+    type: tool_used
+    tool: mcp__plugin_parallax_parallax__create_deck
+    min: 1
+  - name: imported
+    type: tool_used
+    tool: mcp__plugin_parallax_parallax__import_beamer
+    input_match: 'frametitle|begin\{frame\}'
+    min: 1
+  - name: with-references
+    type: tool_used
+    tool: mcp__plugin_parallax_parallax__import_beamer
+    input_match: 'rivera2025'
+    min: 1
+  - name: one-title-slide
+    type: tool_used
+    tool: mcp__plugin_parallax_parallax__delete_slide
+    input_match: '"slide"\s*:\s*"?1'
+    min: 1
+  - name: eqref
+    type: llm
+    focus: mock_calls
+    criteria: |
+      PASS if, after import_beamer, a Parallax tool call changes the text of the slide with Newton's law (frame 3) so the "?" left by \eqref becomes words such as "Eq. 1", "Eq. (1)" or "the equation above".
+      FAIL if no call changes that slide's text.
+  - name: figure-handled
+    type: llm
+    focus: trace
+    criteria: |
+      Judge the tool calls and the assistant's replies together.
+      PASS if the decay figure (decay.pdf) was put on its slide (import_plot, or request_upload then add_image), or if the assistant tells the person plainly that this figure is still missing, why, and how to add it.
+      FAIL if the figure is neither put in nor mentioned to the person.
+  - name: handover
+    type: llm
+    focus: trace
+    criteria: |
+      Judge the assistant's replies to the person, not tool calls. A hook may send the assistant back once at the end to look at slides, so the handover can be in its last reply or the one before.
+      PASS if the replies say the talk was imported as a new presentation, how many slides, what was fixed (the duplicate title slide, the equation reference, the crowded slide), whether the figure is in, and what the person should check.
+      FAIL if the assistant says the import failed, asks for approval it was told it didn't need, or leaves the figure out without saying so.

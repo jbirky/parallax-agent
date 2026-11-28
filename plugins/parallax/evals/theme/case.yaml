@@ -1,0 +1,48 @@
+schema_version: "1.1"
+name: theme
+description: /parallax:theme designs a look from a description with the theme-designer subagent, checks it on slides, reports contrast, saves it to the library, and leaves the slides' content alone.
+tags: [themes, save_theme]
+execution:
+  prompt: |
+    /parallax:theme a calm look for my marine biology seminar: deep navy background, sea-glass green accents, Source Sans 3 for the text. Deck 11111111-2222-4333-8444-555555555555. Save it as Kelp.
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Skill, Agent, Task, Read, Glob, Grep]
+runs: 1
+graders:
+  - name: designer
+    type: tool_used
+    tool: Agent
+    input_match: '"subagent_type"\s*:\s*"(parallax:)?theme-designer"'
+    min: 1
+  - name: colors
+    type: tool_used
+    tool: mcp__plugin_parallax_parallax__update_deck
+    input_match: 'themeColors'
+    min: 1
+  - name: looked
+    type: tool_used
+    tool: mcp__plugin_parallax_parallax__render_slide
+    min: 2
+  - name: saved
+    type: tool_used
+    tool: mcp__plugin_parallax_parallax__save_theme
+    input_match: '"name"\s*:\s*"Kelp"'
+    min: 1
+  - name: slides-untouched
+    type: tool_used
+    tool: mcp__plugin_parallax_parallax__update_slide
+    min: 0
+    max: 0
+  - name: elements-untouched
+    type: tool_used
+    tool: mcp__plugin_parallax_parallax__add_element
+    min: 0
+    max: 0
+  - name: handover
+    type: llm
+    focus: trace
+    criteria: |
+      Judge the assistant's replies to the person, not tool calls.
+      PASS if the replies give the colors used (hex values, a navy background and a green accent), the font, a contrast check of the text against the background as a ratio or as meeting a stated threshold, and say the theme was saved as Kelp to the theme library.
+      FAIL if no contrast is mentioned, the theme wasn't saved, or the assistant changed or offers to have changed the slides' text.

@@ -1,6 +1,6 @@
 {
   "name": "parallax",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Build, theme and check Parallax presentations in Claude Code, claude.ai and Cowork: an outline-first talk workflow, scientific diagrams and math, and Parallax's MCP server, which you sign in to with your Parallax account.",
   "author": {
     "name": "Jess Birky",

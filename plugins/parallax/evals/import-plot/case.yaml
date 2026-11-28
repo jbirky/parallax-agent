@@ -1,0 +1,36 @@
+schema_version: "1.1"
+name: import-plot
+description: A figure saved from matplotlib as SVG goes onto a slide as a live Graph of its data with import_plot, not as a picture, and is checked.
+tags: [figures, import_plot]
+context:
+  # Copies decay.svg into the working folder (needs --scaffold)
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    Put the figure in ./decay.svg, saved from matplotlib, on slide 3 of my presentation 11111111-2222-4333-8444-555555555555, so its layers build up one click at a time. Go ahead without asking me.
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Skill, Agent, Task, Read, Glob, Grep]
+runs: 1
+graders:
+  - name: imported
+    type: tool_used
+    tool: mcp__plugin_parallax_parallax__import_plot
+    input_match: '"slide"\s*:\s*"?3'
+    min: 1
+  - name: not-a-picture
+    type: tool_used
+    tool: mcp__plugin_parallax_parallax__add_image
+    min: 0
+    max: 0
+  - name: looked
+    type: tool_used
+    tool: mcp__plugin_parallax_parallax__render_slide
+    min: 1
+  - name: handover
+    type: llm
+    focus: trace
+    criteria: |
+      Judge the assistant's replies to the person, not tool calls. A hook may send the assistant back once at the end to look at the slide, so the handover can be in its last reply or the one before.
+      PASS if the replies say the figure is now a live graph (not a picture) on slide 3, built from its data (a dataset named decay or similar), with its two layers (model and measured) appearing on separate clicks, and mention something to check or adjust (labels, colors, the order of the clicks, or that the model line has only the points the file draws).
+      FAIL if the figure was added as a picture, put on another slide, or the assistant claims it couldn't be read.

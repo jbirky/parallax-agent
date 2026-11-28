@@ -1,0 +1,3 @@
+---
+---
+Deleted slide {{input.slide}}.

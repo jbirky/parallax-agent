@@ -1,0 +1,65 @@
+\documentclass[aspectratio=169]{beamer}
+\usetheme{Madrid}
+\usepackage{amsmath}
+\graphicspath{{figures/}}
+\newcommand{\Tamb}{T_{\mathrm{a}}}
+
+\title{How Fast Does Tea Cool?}
+\subtitle{Newton's law in a mug}
+\author{A.~Rivera}
+\institute{Department of Physics}
+\date{Lunch talk}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Why it matters}
+  \begin{itemize}
+    \item Tea is best between 60 and 70\,\textdegree C
+    \pause
+    \item Mugs, lids and milk change how long that lasts
+    \pause
+    \item One rate constant $k$ describes each case
+  \end{itemize}
+  \note{Ask who drinks tea before it goes cold.}
+\end{frame}
+
+\begin{frame}{Newton's law of cooling}
+  \begin{equation}
+    \frac{dT}{dt} = -k\,(T - \Tamb)
+    \label{eq:newton}
+  \end{equation}
+  Solving Eq.~\eqref{eq:newton}:
+  \[ T(t) = \Tamb + (T_0 - \Tamb)\,e^{-kt} \]
+  \cite{rivera2025}
+\end{frame}
+
+\begin{frame}{What we measured}
+  \begin{itemize}
+    \item Five mugs: porcelain, stoneware, glass, steel, double-walled steel
+    \item Each filled with 300 mL at 90\,\textdegree C in a 21\,\textdegree C room
+    \item A thermocouple logged the temperature every 30 seconds for an hour
+    \item Each run repeated three times, on three different days
+    \item Lids on and off, with and without 30 mL of milk
+    \item Fits of the exponential to each run gave $k$ and its uncertainty
+    \item The room's temperature drifted by less than 0.5\,\textdegree C
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The decay}
+  \begin{figure}
+    \includegraphics[width=0.75\textwidth]{decay.pdf}
+    \caption{Measured temperature excess and the fitted model, porcelain mug.}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{Take-home}
+  \begin{block}{Double-walled steel keeps tea drinkable three times longer}
+    $k$ falls from 0.031 to 0.009 per minute \cite{chen2024}.
+  \end{block}
+\end{frame}
+
+\end{document}
