@@ -14,6 +14,7 @@ A figure in a talk is read in seconds from across a room. Rebuild it for that: o
 | Data (CSV, TSV, JSON, or numbers in a table) | A **Graph** from a dataset |
 | A formula or a model | A **Graph** of functions, regions, sliders, vector fields or ODEs |
 | A matplotlib (or other) script | The data it plots as a dataset, then a **Graph**; or, for a plot too custom to rebuild, run the script to save a PNG and add it with `add_image` |
+| A PNG or screenshot of a plot, with no data, script or SVG/PDF | Its data read back from the pixels with the **png-data-layers** skill, then a **Graph**; or its series as stacked pictures |
 | A figure from a paper, a photograph, a microscope image | A **picture**, with `add_image` (paper-to-talk shows how) |
 | An interactive model or simulation beyond Graph | An **HTML embed** (D3, JSXGraph, p5.js): read its guide with `get_element_guide` |
 

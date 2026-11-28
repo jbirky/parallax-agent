@@ -44,6 +44,7 @@ Or just ask: "turn my notes in talk.md into a 12-minute conference talk", "add a
 | `review-a-deck` skill, `deck-reviewer` agent | Checks every slide, looks at the whole deck in one picture, ranks what to fix |
 | `paper-to-talk` skill, `paper-reader` agent | Reads a paper into a talk brief, converts its figures to PNGs, uploads them to slides with credit |
 | `scientific-figures` skill, `figure-builder` agent | Turns your data or plotting script into a live Graph (or a picture), readable from the back of the room |
+| `png-data-layers` skill | Reads the data back out of a PNG of a plot (lines, points, error bars, bars, bands; linear or log axes), checks it against the picture, and rebuilds it as a Graph or as one picture per series. Needs Python 3 with numpy, pillow and scipy, or `uv` |
 | MCP server | Parallax's account-level server at `/mcp`: list and make presentations, read and change slides, check a deck and render its slides |
 
 ## The render gate
@@ -66,6 +67,7 @@ If your account is on another Parallax site, set the plugin's **Parallax site** 
 - `PARALLAX_TOKEN=… node scripts/sync-tools.js` refreshes `tools.json` from a running server.
 - `claude plugin validate plugins/parallax` checks the plugin.
 - `node scripts/test-render-gate.js` tests the render gate.
+- `python scripts/test_png_layers.py` tests png-data-layers on plots matplotlib draws from known data (needs matplotlib too).
 - `claude plugin eval plugins/parallax` runs the eval cases in `plugins/parallax/evals/` against mocked Parallax tools (`evals/mocks/parallax/`, with the server's tool list in `_tools.json`). Each case runs three times with and without the plugin; add `--case <name> --runs 1 --ablation none` for a quick check.
 
 ## License

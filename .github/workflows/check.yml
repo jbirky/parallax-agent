@@ -16,6 +16,13 @@ jobs:
         run: node scripts/check-tools.js
       - name: The render gate sends Claude back only when it should
         run: node scripts/test-render-gate.js
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: png-data-layers reads plots back from their pictures
+        run: |
+          pip install numpy pillow scipy matplotlib
+          python scripts/test_png_layers.py
       - name: Manifests are JSON
         run: |
           for f in .claude-plugin/marketplace.json plugins/parallax/.claude-plugin/plugin.json plugins/parallax/.mcp.json plugins/parallax/hooks/hooks.json plugins/parallax/evals/mocks/parallax/_tools.json tools.json; do
