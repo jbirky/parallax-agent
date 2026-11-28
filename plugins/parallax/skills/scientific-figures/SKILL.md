@@ -11,14 +11,28 @@ A figure in a talk is read in seconds from across a room. Rebuild it for that: o
 
 | You have | Make |
 |---|---|
+| A figure saved from matplotlib as SVG or PDF | A **Graph** of its data, with `import_plot`: one call reads it into a dataset and a Graph, a click per layer |
 | Data (CSV, TSV, JSON, or numbers in a table) | A **Graph** from a dataset |
 | A formula or a model | A **Graph** of functions, regions, sliders, vector fields or ODEs |
-| A matplotlib (or other) script | The data it plots as a dataset, then a **Graph**; or, for a plot too custom to rebuild, run the script to save a PNG and add it with `add_image` |
+| A matplotlib script | Its figure saved as SVG (`plt.savefig("figure.svg")`), then `import_plot`; or the data it plots as a dataset, then a **Graph**; or, for a plot too custom to rebuild, a PNG with `add_image` |
+| Another plotting script (R, gnuplot, Julia) | The data it plots as a dataset, then a **Graph**; or its plot as a PNG with `add_image` |
 | A PNG or screenshot of a plot, with no data, script or SVG/PDF | Its data read back from the pixels with the **png-data-layers** skill, then a **Graph**; or its series as stacked pictures |
 | A figure from a paper, a photograph, a microscope image | A **picture**, with `add_image` (paper-to-talk shows how) |
 | An interactive model or simulation beyond Graph | An **HTML embed** (D3, JSXGraph, p5.js): read its guide with `get_element_guide` |
 
 Diagrams (circuits, Feynman, free-body and the rest) follow the diagrams skill.
+
+## From a matplotlib figure: import_plot
+
+`import_plot` reads a figure saved from matplotlib the way the editor's Plot import does: the axes from their numbered ticks, each layer's points, lines, bars and error bars from the drawing. It adds the data as a dataset and a Graph that plots it, each layer in its color at its own click.
+
+1. Get the figure as SVG or PDF. From a script you were given to run, save it with `plt.savefig("figure.svg")` (vector, not PNG). A figure from elsewhere: its SVG or PDF as it is.
+2. Send it: up to 2 MB as `data` (the SVG's text, or base64); bigger, `request_upload` with its file name, then `curl -sS -T`, and give `import_plot` the upload path.
+3. `import_plot` with the slide. Options: `steps: false` to show every layer with the slide; `leaveOut` to drop layers by name; `panel` for one panel of a figure with several (its answer lists them); `name` for the dataset.
+4. Read its answer: the axes it read, each layer with its points and color, and what to check. A line marked "as drawn" has only the points the file draws it through, which is right for a smooth model but not for raw data.
+5. `render_slide`, then tidy with `update_element`: axis labels with units, a cropped view, colors that suit the theme, and the steps in the order you'll talk.
+
+When it can't read the figure (no numbered ticks, a heatmap or an image inside the axes, a 3D plot), it says why: fall back to the data the script plots, or to a PNG.
 
 ## Data into the deck
 

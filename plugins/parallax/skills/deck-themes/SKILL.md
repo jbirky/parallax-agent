@@ -32,6 +32,12 @@ In order of preference:
 
 Render three kinds of slide with `render_slide`: the title slide, a content slide with a body, and a section header. Check contrast (text against background), that nothing decorative covers text, and that headings still fit on one line.
 
+## Keep it
+
+When the person wants the look for other presentations, `save_theme` keeps it in their theme library: the base theme, the deck's own colors, font, text styles and stylesheet, under a name. `library: "team"` keeps it in the team's library instead, for a team's presentation. A name that's taken needs `replace: true`, which saves a new version. In the editor, the Themes panel's library applies it to any of their presentations.
+
+To design a theme from a brand guide, a picture or a description, hand it to the `theme-designer` subagent (`/parallax:theme`), which designs, checks and saves it.
+
 ## Matching a brand
 
 Use the brand's colors through `themeColors` on a light or dark base theme close in feel, and its typeface through `font` and `textStyles` when it is a web font Parallax loads. Never copy a company's logo or marks into a deck unless the person supplies them for a deck of their own organization.

@@ -1,6 +1,6 @@
 {
   "server": "parallax account MCP (/mcp)",
-  "from": "parallax-presentations 19f51332 (dev)",
+  "from": "parallax-presentations a4881b72 (dev)",
   "tools": [
     {
       "name": "list_decks",
@@ -38,6 +38,33 @@
       "readOnly": true,
       "takes": [],
       "requires": []
+    },
+    {
+      "name": "save_theme",
+      "title": "Save a theme to the library",
+      "readOnly": false,
+      "takes": [
+        "deck",
+        "name",
+        "library",
+        "replace"
+      ],
+      "requires": [
+        "deck",
+        "name"
+      ]
+    },
+    {
+      "name": "submit_plugin",
+      "title": "Submit a community plugin",
+      "readOnly": false,
+      "takes": [
+        "repo",
+        "tag"
+      ],
+      "requires": [
+        "repo"
+      ]
     },
     {
       "name": "get_deck",
@@ -194,6 +221,30 @@
         "deck",
         "name",
         "data"
+      ]
+    },
+    {
+      "name": "import_plot",
+      "title": "Import a matplotlib figure as a graph",
+      "readOnly": false,
+      "takes": [
+        "deck",
+        "slide",
+        "upload",
+        "url",
+        "data",
+        "name",
+        "panel",
+        "steps",
+        "leaveOut",
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "requires": [
+        "deck",
+        "slide"
       ]
     },
     {
