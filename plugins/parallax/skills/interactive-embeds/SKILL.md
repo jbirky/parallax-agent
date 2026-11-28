@@ -36,7 +36,7 @@ The templates are in this skill's folder. Each links its library at the version 
 
 1. `get_element_guide` with `html`: the embed's rules, its content block and its steps.
 2. `get_theme`: the slide's background, text and accent colors. The embed can't read the theme, and its background is transparent, so its colors go in the content block's `colors`.
-3. `get_slide`: the free box (for a figure under a title, see the building-a-talk skill). The embed's pixels are the slide's, so 20 px in the embed is 20 px on the 960×540 slide.
+3. `get_slide`: the free box. An empty body placeholder where the figure will go is deleted with `delete_element` once the figure is in (the building-a-talk skill shows this); a body with text stays, and the figure goes beside it. The embed's pixels are the slide's, so 20 px in the embed is 20 px on the 960×540 slide.
 4. Read the template and change it to the figure. Keep three things from it:
    - **The content block.** Every word, number and color someone might change goes there; the editor shows it as a form.
    - **The key forwarding.** It keeps the arrow keys moving through the slides after someone clicks into the figure.
@@ -74,6 +74,8 @@ The templates are in this skill's folder. Each links its library at the version 
 | A blurry canvas | Draw at twice the pixels: the three.js and p5 templates show how |
 
 ## Tell the person
+
+End with a handover, even after several rounds of fixes: the slide, what the presenter drags or clicks, what each step shows, and anything you couldn't check. Then:
 
 - An embed prints to PDF as an empty box marked `</>`. If the talk will be shared as a PDF, say so: the slide's title and notes should carry its point, and the person can put a screenshot of the figure on a backup slide.
 - They can change its words, numbers and colors without code: double-click it in the editor. Its steps are in its Format panel.

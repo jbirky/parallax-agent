@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "parallax",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "description": "Build, theme and check Parallax presentations from Claude Code: an outline-first talk workflow, scientific diagrams and math, and the account-level Parallax MCP server.",
       "source": "./plugins/parallax",
       "category": "productivity",
