@@ -1,0 +1,109 @@
+<!-- three.js: a planet to turn by dragging, its orbit at step 1 and its tilted
+     spin axis at step 2. It turns on its own only while its slide shows.
+     Give the element "steps": 2. -->
+<div id="figure" style="width:100%;height:100%"></div>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js",
+  "three/addons/controls/OrbitControls.js": "https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/controls/OrbitControls.js"
+} }
+</script>
+
+<script type="application/json" data-parallax-content>
+{
+  "tiltDegrees": 23.4,
+  "spin": true,
+  "colors": { "planet": "#38bdf8", "grid": "#e5e7eb", "orbit": "#f59e0b", "axis": "#f472b6" },
+  "$labels": { "tiltDegrees": "Axial tilt (degrees)", "spin": "Turns on its own", "colors": "Colors (the theme's)" }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+
+const C = JSON.parse(document.querySelector('[data-parallax-content]').textContent)
+addEventListener('keydown', e => {
+  if (e.defaultPrevented || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return
+  parent.postMessage({ source: 'parallax-embed', type: 'key', key: e.key, shift: e.shiftKey }, '*')
+})
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+const root = document.getElementById('figure')
+
+// Transparent, so the slide shows through; drawn at twice the pixels, as the
+// deck enlarges slides on big screens with a transform the embed can't see
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+renderer.setPixelRatio(Math.max(2, devicePixelRatio))
+root.appendChild(renderer.domElement)
+const scene = new THREE.Scene()
+const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100)
+camera.position.set(0, 2.2, 7)
+const controls = new OrbitControls(camera, renderer.domElement)
+controls.enableZoom = false
+controls.enablePan = false
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.5))
+const sun = new THREE.DirectionalLight(0xffffff, 2.2)
+sun.position.set(5, 3, 4)
+scene.add(sun)
+
+// The planet, tilted, with lines of latitude and longitude so its turning shows
+const tilt = new THREE.Group()
+tilt.rotation.z = THREE.MathUtils.degToRad(C.tiltDegrees)
+scene.add(tilt)
+const planet = new THREE.Group()
+tilt.add(planet)
+planet.add(new THREE.Mesh(new THREE.SphereGeometry(1, 64, 32), new THREE.MeshStandardMaterial({ color: C.colors.planet, roughness: 0.7 })))
+const gridLine = new THREE.LineBasicMaterial({ color: C.colors.grid, transparent: true, opacity: 0.5 })
+const circle = (radius, y) => new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(
+  Array.from({ length: 96 }, (_, i) => new THREE.Vector3(radius * Math.cos(i / 96 * 2 * Math.PI), y, radius * Math.sin(i / 96 * 2 * Math.PI)))), gridLine)
+for (const lat of [-60, -30, 0, 30, 60]) {
+  const a = THREE.MathUtils.degToRad(lat)
+  planet.add(circle(1.005 * Math.cos(a), 1.005 * Math.sin(a)))
+}
+for (let lon = 0; lon < 180; lon += 30) {
+  const meridian = circle(1.005, 0)
+  meridian.rotation.x = Math.PI / 2
+  const turn = new THREE.Group()
+  turn.rotation.y = THREE.MathUtils.degToRad(lon)
+  planet.add(turn.add(meridian))
+}
+const axis = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 3.2), new THREE.MeshBasicMaterial({ color: C.colors.axis }))
+tilt.add(axis)
+const orbit = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.02, 8, 160), new THREE.MeshBasicMaterial({ color: C.colors.orbit }))
+orbit.rotation.x = Math.PI / 2
+scene.add(orbit)
+
+function size() {
+  const w = root.clientWidth, h = root.clientHeight
+  if (!w || !h) return
+  renderer.setSize(w, h, false)
+  renderer.domElement.style.width = '100%'
+  renderer.domElement.style.height = '100%'
+  camera.aspect = w / h
+  camera.updateProjectionMatrix()
+}
+new ResizeObserver(() => { size(); draw() }).observe(root)
+const draw = () => renderer.render(scene, camera)
+controls.addEventListener('change', draw)
+
+// Turning on its own only while the slide shows: every slide's embeds load
+// when the deck opens, and a hidden one shouldn't spend the laptop's GPU
+let frame = 0
+function turn() {
+  planet.rotation.y += 0.004
+  draw()
+  frame = requestAnimationFrame(turn)
+}
+parallax.onShow(() => { if (C.spin && !calm && !frame) turn() })
+parallax.onHide(() => { cancelAnimationFrame(frame); frame = 0 })
+
+// The state at a step
+parallax.onStep(step => {
+  orbit.visible = step >= 1
+  axis.visible = step >= 2
+  draw()
+})
+size()
+draw()
+</script>

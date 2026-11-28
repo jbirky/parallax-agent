@@ -1,0 +1,52 @@
+<!-- JSXGraph: a point to drag along a curve, its tangent at step 1 and the
+     slope at step 2. Give the element "steps": 2. -->
+<div id="board" style="width:100%;height:100%"></div>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.11.1/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.11.1/distrib/jsxgraphcore.js"></script>
+
+<script type="application/json" data-parallax-content>
+{
+  "view": { "xmin": -4, "xmax": 4, "ymin": -2, "ymax": 2 },
+  "startX": 0.8,
+  "labels": { "curve": "f(x) = sin x", "slope": "slope" },
+  "colors": { "ink": "#e5e7eb", "curve": "#38bdf8", "accent": "#f59e0b", "grid": "#64748b" },
+  "$labels": { "startX": "The point starts at x =", "colors": "Colors (the theme's)" }
+}
+</script>
+
+<script>
+const C = JSON.parse(document.querySelector('[data-parallax-content]').textContent)
+addEventListener('keydown', e => {
+  if (e.defaultPrevented || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return
+  parent.postMessage({ source: 'parallax-embed', type: 'key', key: e.key, shift: e.shiftKey }, '*')
+})
+
+const f = x => Math.sin(x)
+const slopeAt = x => Math.cos(x)
+const { ink, curve: blue, accent, grid } = C.colors
+const v = C.view
+
+// Large text and thick lines: the room reads it from far away
+JXG.Options.text.fontSize = 24
+JXG.Options.text.strokeColor = ink
+const axis = { strokeColor: grid, strokeWidth: 2, ticks: { strokeColor: grid, label: { fontSize: 18, strokeColor: ink } } }
+const board = JXG.JSXGraph.initBoard('board', {
+  boundingbox: [v.xmin, v.ymax, v.xmax, v.ymin], axis: true, defaultAxes: { x: axis, y: axis },
+  showCopyright: false, showNavigation: false, pan: { enabled: false }, zoom: { enabled: false },
+})
+
+const graph = board.create('functiongraph', [f], { strokeColor: blue, strokeWidth: 4, highlight: false })
+board.create('text', [v.xmin + 0.2, v.ymax - 0.3, C.labels.curve], { strokeColor: blue, fixed: true, highlight: false })
+// Big enough to grab with a presenter's trackpad
+const point = board.create('glider', [C.startX, f(C.startX), graph], { name: '', size: 9, fillColor: accent, strokeColor: accent, highlight: false })
+const tangent = board.create('tangent', [point], { strokeColor: accent, strokeWidth: 3, dash: 2, highlight: false })
+const slope = board.create('text', [() => point.X() + 0.25, () => point.Y() + 0.45,
+  () => `${C.labels.slope} = ${slopeAt(point.X()).toFixed(2)}`], { strokeColor: accent, highlight: false })
+
+// The state at a step
+parallax.onStep(step => {
+  tangent.setAttribute({ visible: step >= 1 })
+  slope.setAttribute({ visible: step >= 2 })
+  board.update()
+})
+</script>

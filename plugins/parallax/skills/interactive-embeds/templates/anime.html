@@ -1,0 +1,85 @@
+<!-- anime.js 3: a flow of stages that assembles click by click, each arrow
+     drawing in before its stage arrives. Give the element "steps": one less
+     than the number of stages (2 here). -->
+<div id="figure" style="width:100%;height:100%"></div>
+<script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
+
+<script type="application/json" data-parallax-content>
+{
+  "stages": [
+    { "title": "Photons", "note": "arrive at the detector" },
+    { "title": "Charge", "note": "builds up in each pixel" },
+    { "title": "Counts", "note": "read out as an image" }
+  ],
+  "colors": { "ink": "#e5e7eb", "box": "#1e293b", "edge": "#38bdf8", "accent": "#f59e0b" },
+  "$labels": { "colors": "Colors (the theme's)" }
+}
+</script>
+
+<script>
+const C = JSON.parse(document.querySelector('[data-parallax-content]').textContent)
+addEventListener('keydown', e => {
+  if (e.defaultPrevented || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return
+  parent.postMessage({ source: 'parallax-embed', type: 'key', key: e.key, shift: e.shiftKey }, '*')
+})
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+const { ink, box, edge, accent } = C.colors
+
+// Laid out in the element's own pixels, which are the slide's
+const W = EMBED_WIDTH, H = EMBED_HEIGHT, NS = 'http://www.w3.org/2000/svg'
+const make = (tag, attrs, parent) => {
+  const el = document.createElementNS(NS, tag)
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v)
+  parent.appendChild(el)
+  return el
+}
+const svg = make('svg', { viewBox: `0 0 ${W} ${H}`, style: 'font-family: system-ui, sans-serif' }, document.getElementById('figure'))
+const head = make('marker', { id: 'head', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto' }, make('defs', {}, svg))
+make('path', { d: 'M0,0 L10,5 L0,10 z', fill: accent }, head)
+
+const n = C.stages.length, gap = 70
+const bw = (W - gap * (n - 1) - 20) / n, bh = Math.min(170, H - 40), y0 = (H - bh) / 2
+const stages = C.stages.map((s, i) => {
+  const g = make('g', {}, svg), x = 10 + i * (bw + gap)
+  make('rect', { x, y: y0, width: bw, height: bh, rx: 14, fill: box, stroke: edge, 'stroke-width': 3 }, g)
+  make('text', { x: x + bw / 2, y: y0 + bh / 2 - 8, 'text-anchor': 'middle', fill: ink, 'font-size': 30, 'font-weight': 700 }, g).textContent = s.title
+  make('text', { x: x + bw / 2, y: y0 + bh / 2 + 30, 'text-anchor': 'middle', fill: ink, 'font-size': 20, opacity: 0.8 }, g).textContent = s.note
+  return g
+})
+const arrows = C.stages.slice(1).map((_, i) => {
+  const x1 = 10 + (i + 1) * bw + i * gap + 6, x2 = x1 + gap - 14
+  return make('path', { d: `M${x1},${H / 2} L${x2},${H / 2}`, stroke: accent, 'stroke-width': 4, fill: 'none', 'marker-end': 'url(#head)' }, svg)
+})
+const length = gap
+
+// A stage and the arrow into it, at once: shown or not
+function set(i, on) {
+  anime.remove([stages[i], arrows[i - 1]].filter(Boolean))
+  stages[i].style.opacity = on ? 1 : 0
+  stages[i].style.transform = ''
+  if (arrows[i - 1]) {
+    arrows[i - 1].style.strokeDasharray = length
+    arrows[i - 1].style.strokeDashoffset = on ? 0 : length
+    arrows[i - 1].style.opacity = on ? 1 : 0
+  }
+}
+
+// A stage arriving: its arrow draws in, then the stage rises into place
+function arrive(i) {
+  const tl = anime.timeline({ easing: 'easeOutCubic' })
+  if (arrows[i - 1]) tl.add({ targets: arrows[i - 1], opacity: [1, 1], strokeDashoffset: [length, 0], duration: 450, easing: 'easeInOutSine' })
+  tl.add({ targets: stages[i], opacity: [0, 1], translateY: [16, 0], duration: 500 })
+}
+
+// The state at a step: stages 0..step; a step forward by one animates
+parallax.onStep((step, from) => {
+  stages.forEach((_, i) => set(i, i <= step))
+  if (!calm && step === from + 1) { set(step, false); arrive(step) }
+})
+
+// Each time the slide comes up at its start, the first stage arrives: the
+// deck loads every slide at once, so motion on load would play unseen
+parallax.onShow(() => {
+  if (!calm && parallax.step === 0) { set(0, false); arrive(0) }
+})
+</script>

@@ -45,6 +45,7 @@ Or just ask: "turn my notes in talk.md into a 12-minute conference talk", "add a
 | `paper-to-talk` skill, `paper-reader` agent | Reads a paper into a talk brief, converts its figures to PNGs, uploads them to slides with credit |
 | `scientific-figures` skill, `figure-builder` agent | Turns your data or plotting script into a live Graph (or a picture), readable from the back of the room |
 | `png-data-layers` skill | Reads the data back out of a PNG of a plot (lines, points, error bars, bars, bands; linear or log axes), checks it against the picture, and rebuilds it as a Graph or as one picture per series. Needs Python 3 with numpy, pillow and scipy, or `uv` |
+| `interactive-embeds` skill | Builds interactive and animated figures as HTML embeds with JSXGraph, D3, anime.js, three.js or p5.js, from tested templates: draggable, built click by click, readable from the back of the room |
 | MCP server | Parallax's account-level server at `/mcp`: list and make presentations, read and change slides, check a deck and render its slides |
 
 ## The render gate

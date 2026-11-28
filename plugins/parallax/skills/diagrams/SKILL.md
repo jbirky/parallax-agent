@@ -26,7 +26,7 @@ Parallax draws many scientific figures itself, live and editable, so prefer a bu
 | Events over time | `timeline` | |
 | Rows and columns of values | `table` | Plain-text cells, a header row |
 | Source code | `code` | Highlighted by language |
-| A custom interactive plot or simulation | `html` | Your own HTML and JavaScript (JSXGraph, D3, three.js, p5.js). Last resort: the others are editable in the editor's panels |
+| A custom interactive plot, animation or simulation | `html` | Your own HTML and JavaScript (JSXGraph, D3, anime.js, three.js, p5.js): follow the interactive-embeds skill. Last resort: the others are editable in the editor's panels |
 
 `get_element_guide` with no type lists them all.
 

@@ -1,0 +1,75 @@
+<!-- p5.js: a damped pendulum, with its path traced from step 1. It runs only
+     while its slide shows. Give the element "steps": 1. -->
+<div id="figure" style="width:100%;height:100%"></div>
+<script src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script>
+
+<script type="application/json" data-parallax-content>
+{
+  "startAngleDegrees": 50,
+  "damping": 0.15,
+  "periodSeconds": 2,
+  "label": "θ",
+  "colors": { "ink": "#e5e7eb", "bob": "#f59e0b", "trail": "#38bdf8" },
+  "$labels": { "startAngleDegrees": "Starting angle (degrees)", "damping": "Damping (per second)", "periodSeconds": "Period (seconds)", "colors": "Colors (the theme's)" }
+}
+</script>
+
+<script>
+const C = JSON.parse(document.querySelector('[data-parallax-content]').textContent)
+addEventListener('keydown', e => {
+  if (e.defaultPrevented || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return
+  parent.postMessage({ source: 'parallax-embed', type: 'key', key: e.key, shift: e.shiftKey }, '*')
+})
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+const root = document.getElementById('figure')
+
+// Instance mode keeps p5's names out of the page's
+new p5(p => {
+  let angle, speed, trail, banked
+  const reset = () => { angle = p.radians(C.startAngleDegrees); speed = 0; trail = []; banked = 0 }
+  // Fixed time steps, so it swings the same on a 60 Hz projector and a 120 Hz laptop
+  const dt = 1 / 240, w2 = (2 * Math.PI / C.periodSeconds) ** 2
+  function advance(seconds) {
+    banked += Math.min(seconds, 0.1)
+    while (banked >= dt) {
+      speed = (speed - w2 * Math.sin(angle) * dt) * Math.exp(-C.damping * dt)
+      angle += speed * dt
+      banked -= dt
+    }
+  }
+
+  p.setup = () => {
+    // Twice the pixels, as the deck enlarges slides with a transform
+    p.pixelDensity(Math.max(2, devicePixelRatio))
+    p.createCanvas(root.clientWidth, root.clientHeight).parent(root)
+    p.textFont('sans-serif')
+    reset()
+    // Still until the slide shows: the deck loads every slide's embeds at once
+    if (!parallax.shown || calm) p.noLoop()
+    parallax.onShow(() => { if (!calm) p.loop() })
+    parallax.onHide(() => { p.noLoop(); reset(); p.redraw() })
+    parallax.onStep(step => { if (step === 0) trail = []; p.redraw() })
+  }
+  p.windowResized = () => { p.resizeCanvas(root.clientWidth, root.clientHeight); p.redraw() }
+
+  p.draw = () => {
+    p.clear()
+    const L = p.height * 0.72, ox = p.width / 2, oy = p.height * 0.1
+    if (p.isLooping()) advance(p.deltaTime / 1000)
+    const bx = ox + L * Math.sin(angle), by = oy + L * Math.cos(angle)
+    if (parallax.step >= 1) {
+      trail.push([bx, by])
+      if (trail.length > 400) trail.shift()
+      p.noFill(); p.stroke(C.colors.trail); p.strokeWeight(3)
+      p.beginShape(); trail.forEach(([x, y]) => p.vertex(x, y)); p.endShape()
+    }
+    p.stroke(C.colors.ink); p.strokeWeight(3)
+    p.line(ox, oy, bx, by)
+    p.noStroke(); p.fill(C.colors.bob)
+    p.circle(bx, by, 44)
+    p.fill(C.colors.ink); p.textSize(26)
+    p.text(`${C.label} = ${p.degrees(angle).toFixed(0)}°`, 20, p.height - 24)
+  }
+
+})
+</script>

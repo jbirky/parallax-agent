@@ -1,0 +1,75 @@
+<!-- D3: bars from the content block (or a deck dataset), one picked out at
+     step 1, a reference line and note at step 2. Give the element "steps": 2. -->
+<div id="figure" style="width:100%;height:100%"></div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+
+<script type="application/json" data-parallax-content>
+{
+  "rows": [
+    { "label": "Mercury", "value": 0.38 },
+    { "label": "Venus", "value": 0.9 },
+    { "label": "Earth", "value": 1 },
+    { "label": "Mars", "value": 0.38 }
+  ],
+  "dataset": { "name": "", "label": "", "value": "" },
+  "unit": "surface gravity (g)",
+  "highlight": "Earth",
+  "reference": { "value": 1, "note": "1 g" },
+  "colors": { "ink": "#e5e7eb", "bar": "#38bdf8", "accent": "#f59e0b", "muted": "#64748b" },
+  "$labels": { "dataset": "From a dataset (leave the name empty to use the rows)", "colors": "Colors (the theme's)" }
+}
+</script>
+
+<script>
+const C = JSON.parse(document.querySelector('[data-parallax-content]').textContent)
+addEventListener('keydown', e => {
+  if (e.defaultPrevented || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return
+  parent.postMessage({ source: 'parallax-embed', type: 'key', key: e.key, shift: e.shiftKey }, '*')
+})
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+const { ink, bar, accent, muted } = C.colors
+
+// Drawn in the element's own pixels (EMBED_WIDTH and EMBED_HEIGHT come with
+// every embed), which are the slide's, so 20 here is 20 px on the slide
+const W = EMBED_WIDTH, H = EMBED_HEIGHT
+const m = { top: 48, right: 24, bottom: 48, left: 72 }
+const svg = d3.select('#figure').append('svg').attr('viewBox', [0, 0, W, H])
+  .style('font', '20px system-ui, sans-serif').style('color', ink)
+
+// The rows, from the content block or a dataset of the deck's
+async function rows() {
+  const d = C.dataset
+  if (!d.name || !window.parallax.datasets) return C.rows
+  const { columns } = await parallax.datasets.query(d.name, { columns: [d.label, d.value] })
+  return columns[d.label].map((label, i) => ({ label: String(label), value: +columns[d.value][i] }))
+}
+
+rows().then(data => {
+  const x = d3.scaleBand(data.map(r => r.label), [m.left, W - m.right]).padding(0.25)
+  const y = d3.scaleLinear([0, d3.max(data, r => r.value) * 1.15], [H - m.bottom, m.top]).nice()
+
+  svg.append('g').attr('transform', `translate(0,${H - m.bottom})`).call(d3.axisBottom(x).tickSizeOuter(0))
+  svg.append('g').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5))
+  // d3's axes set 10 px text of their own: far too small for a room
+  svg.selectAll('.tick text').attr('font-size', 18)
+  svg.selectAll('.domain, .tick line').attr('stroke', muted)
+  svg.append('text').attr('x', m.left - 40).attr('y', 22).attr('fill', ink).text(C.unit)
+
+  const bars = svg.append('g').selectAll('rect').data(data).join('rect')
+    .attr('x', r => x(r.label)).attr('width', x.bandwidth())
+    .attr('y', r => y(r.value)).attr('height', r => y(0) - y(r.value)).attr('rx', 4)
+  const line = svg.append('line').attr('x1', m.left).attr('x2', W - m.right)
+    .attr('y1', y(C.reference.value)).attr('y2', y(C.reference.value))
+    .attr('stroke', accent).attr('stroke-width', 3).attr('stroke-dasharray', '8 6')
+  const note = svg.append('text').attr('x', W - m.right).attr('y', y(C.reference.value) - 10)
+    .attr('text-anchor', 'end').attr('fill', accent).text(C.reference.note)
+
+  // The state at a step; a step forward by one eases into it
+  parallax.onStep((step, from) => {
+    const t = svg.transition().duration(!calm && step === from + 1 ? 600 : 0)
+    bars.transition(t).attr('fill', r => step < 1 ? bar : r.label === C.highlight ? accent : muted)
+    line.transition(t).attr('opacity', step >= 2 ? 1 : 0)
+    note.transition(t).attr('opacity', step >= 2 ? 1 : 0)
+  })
+})
+</script>

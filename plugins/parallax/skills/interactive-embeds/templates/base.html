@@ -1,0 +1,35 @@
+<!-- A Parallax HTML embed: the parts every embed needs, with no library.
+     Fill in draw(); keep the content block, the key forwarding and onStep. -->
+<div id="figure" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:600 28px system-ui,sans-serif"></div>
+
+<script type="application/json" data-parallax-content>
+{
+  "caption": "What the figure shows",
+  "colors": { "ink": "#e5e7eb", "accent": "#f59e0b", "second": "#38bdf8", "muted": "#94a3b8" },
+  "$labels": { "caption": "Caption", "colors": "Colors (the theme's)" }
+}
+</script>
+
+<script>
+// The words, numbers and colors the editor's form changes
+const C = JSON.parse(document.querySelector('[data-parallax-content]').textContent)
+const root = document.getElementById('figure')
+
+// Keys pressed after a click into the figure still move through the slides
+addEventListener('keydown', e => {
+  if (e.defaultPrevented || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return
+  parent.postMessage({ source: 'parallax-embed', type: 'key', key: e.key, shift: e.shiftKey }, '*')
+})
+
+// Motion only for those who want it
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// The figure at a step: a state, the same whatever step came before
+function draw(step) {
+  root.style.color = C.colors.ink
+  root.textContent = `${C.caption} (step ${step} of ${parallax.steps})`
+}
+
+// Now, and at every click of the slide; animate only a step forward by one
+parallax.onStep((step, from) => draw(step))
+</script>
