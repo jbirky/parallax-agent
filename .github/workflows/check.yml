@@ -14,6 +14,8 @@ jobs:
           node-version: 22
       - name: Skills name only tools the server has
         run: node scripts/check-tools.js
+      - name: Skills zip for claude.ai
+        run: scripts/zip-skills.sh dist/skills
       - name: The render gate sends Claude back only when it should
         run: node scripts/test-render-gate.js
       - uses: actions/setup-python@v5

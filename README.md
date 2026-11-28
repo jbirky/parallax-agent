@@ -58,6 +58,15 @@ With your token, Claude can open the presentations you can, list and make new on
 
 Revoke a token in Parallax under **AI access** at any time; the agent loses access at once.
 
+## claude.ai and ChatGPT
+
+These apps can't run the plugin, but they can reach the same server, and claude.ai can use the skills:
+
+1. Add `https://parallax-presentations.com/mcp` as a custom connector (claude.ai: Customize › Connectors › Add custom connector). Sign in to Parallax when it asks, and allow the app. It then shows in Parallax under **AI access**, where you can turn it off. In ChatGPT, custom connectors that change things are for Business and Enterprise workspaces, added by an admin.
+2. In claude.ai, download the skill zips from the [latest release](https://github.com/jbirky/parallax-agent/releases/latest) and upload each one under Customize › Skills › + › Create skill › Upload a skill. Skills need code execution, which is under Settings › Capabilities.
+
+The subagents, slash commands and render gate need Claude Code.
+
 ## Another Parallax site
 
 If your account is on another Parallax site, set the plugin's **Parallax site** option to its address in `/plugin configure parallax@parallax-agent`.
@@ -69,7 +78,8 @@ If your account is on another Parallax site, set the plugin's **Parallax site** 
 - `claude plugin validate plugins/parallax` checks the plugin.
 - `node scripts/test-render-gate.js` tests the render gate.
 - `python scripts/test_png_layers.py` tests png-data-layers on plots matplotlib draws from known data (needs matplotlib too).
-- `claude plugin eval plugins/parallax` runs the eval cases in `plugins/parallax/evals/` against mocked Parallax tools (`evals/mocks/parallax/`, with the server's tool list in `_tools.json`). Each case runs three times with and without the plugin; add `--case <name> --runs 1 --ablation none` for a quick check.
+- `scripts/zip-skills.sh` zips the skills for claude.ai into `dist/skills/`. Pushing a tag such as `v0.5.0` attaches them to a GitHub release.
+- `claude plugin eval plugins/parallax` runs the eval cases in `plugins/parallax/evals/` against mocked Parallax tools (`evals/mocks/parallax/`, with the server's tool list in `_tools.json`). Each case runs three times with and without the plugin; add `--case <name> --runs 1 --ablation none` for a quick check. The `from-paper` case copies a small made-up paper into the run's folder with a scaffold script, so it needs `--scaffold`.
 
 ## License
 
