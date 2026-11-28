@@ -1,0 +1,53 @@
+% Test fixture for the from-paper eval: a short, made-up paper. Not a real
+% study; the authors and numbers are invented.
+\documentclass{article}
+\usepackage{graphicx,amsmath}
+\title{How fast does tea cool? Newton's law of cooling across five cup materials}
+\author{A. Rivera, B. Chen and C. Okafor}
+\date{2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We poured tea at $90\,^\circ$C into cups of five materials in a $21\,^\circ$C room and logged its temperature every three minutes for an hour and a half. Every cup follows Newton's law of cooling closely (residuals below $0.8\,^\circ$C). The cooling constant ranges from $k = 0.031 \pm 0.002$ per minute for a paper cup to $0.009 \pm 0.0007$ per minute for a double-walled steel cup, so tea reaches a drinkable $60\,^\circ$C after 18 minutes in paper but 63 minutes in steel.
+\end{abstract}
+
+\section{Introduction}
+Newton's law of cooling says a body loses heat at a rate proportional to its temperature difference with its surroundings. It is taught in every first-year course but rarely tested on everyday objects. We ask how much the cup matters.
+
+\section{Method}
+Each cup held 250 ml of black tea, poured at $T_0 = 90\,^\circ$C, in still air at $T_a = 21\,^\circ$C. A thermocouple at mid-depth logged the temperature every 3 minutes for 90 minutes. We fit
+\begin{equation}
+T(t) = T_a + (T_0 - T_a)\,e^{-kt}
+\label{eq:newton}
+\end{equation}
+by least squares, with $k$ the only free parameter. Each material was measured three times.
+
+\section{Results}
+Figure~\ref{fig:cooling} shows a ceramic mug: the fit gives $k = 0.021 \pm 0.001$ per minute, and the residuals stay below $0.8\,^\circ$C over the whole run.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.8\textwidth]{fig_cooling.png}
+\caption{Tea temperature in a ceramic mug (points) with the Newton fit (line). The dashed line marks $60\,^\circ$C.}
+\label{fig:cooling}
+\end{figure}
+
+Figure~\ref{fig:materials} compares the five materials. Thin, conducting walls cool fastest: paper ($k = 0.031$), glass ($0.026$), ceramic ($0.021$), porcelain ($0.019$). The double-walled steel cup, whose vacuum gap stops conduction, cools more than three times slower ($k = 0.009$).
+
+\begin{figure}
+\centering
+\includegraphics[width=0.8\textwidth]{fig_materials.png}
+\caption{Cooling constant $k$ for each cup material, with the spread of three runs.}
+\label{fig:materials}
+\end{figure}
+
+Solving Eq.~\ref{eq:newton} for the time to reach $60\,^\circ$C gives $t = \ln[(T_0 - T_a)/(60 - T_a)]/k$: 18 minutes in paper, 27 in ceramic and 63 in double-walled steel.
+
+\section{Caveats}
+We did not stir the tea or cover the cups, and evaporation from the open surface adds to the heat loss early on. A lid would lower $k$ for every material.
+
+\section{Conclusion}
+The cup sets how long tea stays hot: a double-walled steel cup keeps it above $60\,^\circ$C three and a half times longer than a paper cup, and every cup obeys Newton's law of cooling.
+
+\end{document}

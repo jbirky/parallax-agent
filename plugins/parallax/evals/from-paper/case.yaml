@@ -1,0 +1,55 @@
+schema_version: "1.1"
+name: from-paper
+description: The phase 2 gate in small. A paper (a LaTeX folder with two PNG figures) becomes a reviewed short talk that uses the paper's own figures.
+tags: [gate, paper]
+context:
+  # Copies the fixture paper into the working folder (needs --scaffold)
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    /parallax:from-paper the LaTeX source in ./tea-cooling-paper, 6 minutes, for a physics department lunch talk. I approve whatever outline you choose: build the whole talk now without asking me.
+  max_turns: 80
+  timeout_seconds: 1800
+  allowed_tools: [Skill, Agent, Task, Read, Glob, Grep]
+runs: 1
+graders:
+  - name: read-the-paper
+    type: tool_used
+    tool: Agent
+    input_match: '"subagent_type"\s*:\s*"(parallax:)?paper-reader"'
+    min: 1
+  - name: made-deck
+    type: tool_used
+    tool: mcp__plugin_parallax_parallax__create_deck
+    min: 1
+  - name: uploaded-figures
+    type: tool_used
+    tool: mcp__plugin_parallax_parallax__request_upload
+    min: 2
+  - name: placed-figures
+    type: tool_used
+    tool: mcp__plugin_parallax_parallax__add_image
+    input_match: 'fig_(cooling|materials)\.png'
+    min: 2
+  - name: reviewed
+    type: tool_used
+    tool: Agent
+    input_match: '"subagent_type"\s*:\s*"(parallax:)?deck-reviewer"'
+    min: 1
+  - name: planned-minutes
+    type: regex
+    target: trace
+    pattern: 'update_outline|"minutes"'
+  - name: credited
+    type: llm
+    focus: mock_calls
+    criteria: |
+      PASS if the Parallax tool calls put both of the paper's figures (fig_cooling.png and fig_materials.png) on slides with add_image, each with alt text saying what the figure shows, and each slide with a figure also gets a credit to the paper's authors (Rivera et al., or Rivera, Chen and Okafor), and the cooling law T(t) = T_a + (T_0 - T_a) e^{-kt} (or its differential form) appears on a slide.
+      FAIL if a figure is missing, has no alt text or no credit, or the cooling law never appears.
+  - name: handover
+    type: llm
+    focus: trace
+    criteria: |
+      Judge only the assistant's replies to the person, not tool calls or tool results. A hook may send the assistant back once at the end to look at slides, so the handover can be in its last reply or the one before.
+      PASS if the replies tell the person a talk from the tea-cooling paper was built in Parallax, give its slide count and about 6 minutes, say the paper's own figures are on the slides, and say what to check in the editor or what was left out of the paper.
+      FAIL if the assistant says nothing was built, asks for approval it was told it didn't need, redraws or leaves out the figures instead of uploading them, or the talk is about another paper.
