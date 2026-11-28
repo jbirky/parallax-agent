@@ -14,8 +14,12 @@ jobs:
           node-version: 22
       - name: Skills name only tools the server has
         run: node scripts/check-tools.js
-      - name: Skills zip for claude.ai
-        run: scripts/zip-skills.sh dist/skills
+      - name: The plugin packs for another Parallax site
+        run: |
+          scripts/pack-plugin.sh https://dev.example.com
+          grep -q '"url": "https://dev.example.com/mcp"' dist/parallax/.mcp.json
+          grep -q '"url": "https://parallax-presentations.com/mcp"' plugins/parallax/.mcp.json
+          unzip -l dist/parallax-plugin.zip parallax/.claude-plugin/plugin.json > /dev/null
       - name: The render gate sends Claude back only when it should
         run: node scripts/test-render-gate.js
       - uses: actions/setup-python@v5

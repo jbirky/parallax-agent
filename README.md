@@ -1,23 +1,32 @@
-# Parallax for Claude Code
+# Parallax for Claude
 
-A Claude Code plugin for [Parallax](https://parallax-presentations.com), the presentation editor for science and teaching. It connects Claude Code to your Parallax account and teaches it to build a talk the way a good speaker would: outline first with minutes, one claim per slide, live diagrams and math instead of pictures, speaker notes, and a check of every slide.
+A plugin for [Parallax](https://parallax-presentations.com), the presentation editor for science and teaching, that works in Claude Code, claude.ai and Cowork. It connects Claude to your Parallax account and teaches it to build a talk the way a good speaker would: outline first with minutes, one claim per slide, live diagrams and math instead of pictures, speaker notes, and a check of every slide.
 
 You watch the slides appear in the Parallax editor as Claude works, and a version is saved before each session, so you can undo it from History.
 
 ## Install
 
-1. In Parallax, make an AI access token: your avatar on the dashboard › **AI access** › **Make token**. Copy it.
-2. In Claude Code:
+You sign in with your Parallax account; there's no token to make or paste.
+
+**claude.ai and Cowork**
+
+1. Go to Customize › Plugins › Add › Add marketplace and enter `jbirky/parallax-agent`. Then add the **parallax** plugin.
+2. On the plugin's **Connectors** tab, select **Connect**, sign in to Parallax and allow access.
+3. Skills need code execution, which is under Settings › Capabilities.
+
+A plugin you add on claude.ai also appears in Claude Code.
+
+**Claude Code**
+
+1. Add the plugin:
 
    ```text
    /plugin marketplace add jbirky/parallax-agent
    /plugin install parallax@parallax-agent
    ```
 
-   Paste the token when the plugin asks for it. It is stored in your system's credential store, not in a file.
+2. Run `/mcp`, pick `plugin:parallax:parallax`, choose **Authenticate**, then sign in to Parallax in the browser window that opens and allow access.
 3. Run `/parallax:connect` to check the connection.
-
-To change the token later: `/plugin configure parallax@parallax-agent`, then `/mcp` to reconnect.
 
 ## Use
 
@@ -52,24 +61,35 @@ Or just ask: "turn my notes in talk.md into a 12-minute conference talk", "add a
 
 When Claude finishes a turn in which it changed how slides look without looking at them since, a hook sends it back once to render the slides it changed. To turn it off, set `PARALLAX_RENDER_GATE=off` in the environment Claude Code starts in.
 
+## What each app runs
+
+| | claude.ai | Cowork | Claude Code |
+|---|---|---|---|
+| Skills | Yes | Yes | Yes |
+| `/parallax:*` commands | No: ask in words, such as "make a 12-minute talk from arXiv 2401.01234" | Yes | Yes |
+| Subagents (`paper-reader`, `deck-reviewer`, `figure-builder`) | No: Claude does their work in the chat | Yes | Yes |
+| The render gate | No | Yes | Yes |
+| The Parallax server | Yes, once connected | Yes, once connected | Yes, once signed in |
+
 ## What Claude can and can't do
 
-With your token, Claude can open the presentations you can, list and make new ones from templates and themes, and change those you can edit. A token made without "Can make and change presentations" only reads. It can add pictures from your computer, from the web or that it makes itself. It can't add video or molecules yet: it leaves a note on the slide for you to add them in the editor.
+Once you sign in, Claude can open the presentations you can, list and make new ones from templates and themes, and change those you can edit. It can add pictures from your computer, from the web or that it makes itself. It can't add video or molecules yet: it leaves a note on the slide for you to add them in the editor.
 
-Revoke a token in Parallax under **AI access** at any time; the agent loses access at once.
+Each app you sign in from is listed in Parallax under your avatar › **AI access** › **Connected apps**, with the presentations it changed. Turn one off there and it loses access at once; **Allow again** turns it back on. Edits show under the app's name, and a version is saved before each session.
 
-## claude.ai and ChatGPT
+## ChatGPT and other MCP apps
 
-These apps can't run the plugin, but they can reach the same server, and claude.ai can use the skills:
-
-1. Add `https://parallax-presentations.com/mcp` as a custom connector (claude.ai: Customize › Connectors › Add custom connector). Sign in to Parallax when it asks, and allow the app. It then shows in Parallax under **AI access**, where you can turn it off. In ChatGPT, custom connectors that change things are for Business and Enterprise workspaces, added by an admin.
-2. In claude.ai, download the skill zips from the [latest release](https://github.com/jbirky/parallax-agent/releases/latest) and upload each one under Customize › Skills › + › Create skill › Upload a skill. Skills need code execution, which is under Settings › Capabilities.
-
-The subagents, slash commands and render gate need Claude Code.
+Apps that can't install the plugin can still reach the same server: add `https://parallax-presentations.com/mcp` as a connector and sign in to Parallax when it asks. In ChatGPT, connectors that change things are for Business and Enterprise workspaces, added by an admin. For scripts and apps that can't sign in, make an AI access token in Parallax under **AI access** and send it as `Authorization: Bearer plx_pat_…`.
 
 ## Another Parallax site
 
-If your account is on another Parallax site, set the plugin's **Parallax site** option to its address in `/plugin configure parallax@parallax-agent`.
+The plugin connects to parallax-presentations.com. To try it against another Parallax site, such as a development server, pack a copy that uses that site:
+
+```text
+scripts/pack-plugin.sh https://parallax.example.org
+```
+
+Then run `claude --plugin-dir dist/parallax`, or upload `dist/parallax-plugin.zip` in claude.ai under Customize › Plugins › Add › Upload plugin.
 
 ## Developing
 
@@ -78,7 +98,7 @@ If your account is on another Parallax site, set the plugin's **Parallax site** 
 - `claude plugin validate plugins/parallax` checks the plugin.
 - `node scripts/test-render-gate.js` tests the render gate.
 - `python scripts/test_png_layers.py` tests png-data-layers on plots matplotlib draws from known data (needs matplotlib too).
-- `scripts/zip-skills.sh` zips the skills for claude.ai into `dist/skills/`. Pushing a tag such as `v0.5.0` attaches them to a GitHub release.
+- `scripts/pack-plugin.sh [site]` packs the plugin for another Parallax site into `dist/parallax/` and `dist/parallax-plugin.zip`.
 - `claude plugin eval plugins/parallax` runs the eval cases in `plugins/parallax/evals/` against mocked Parallax tools (`evals/mocks/parallax/`, with the server's tool list in `_tools.json`). Each case runs three times with and without the plugin; add `--case <name> --runs 1 --ablation none` for a quick check. The `from-paper` case copies a small made-up paper into the run's folder with a scaffold script, so it needs `--scaffold`.
 
 ## License
