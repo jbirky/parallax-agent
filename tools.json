@@ -1,6 +1,6 @@
 {
   "server": "parallax account MCP (/mcp)",
-  "from": "parallax-presentations a4881b72 (dev)",
+  "from": "parallax-presentations dev a1d92349",
   "tools": [
     {
       "name": "list_decks",
@@ -107,7 +107,8 @@
       "readOnly": true,
       "takes": [
         "deck",
-        "slide"
+        "slide",
+        "lang"
       ],
       "requires": [
         "deck",
@@ -121,7 +122,8 @@
       "takes": [
         "deck",
         "from",
-        "to"
+        "to",
+        "lang"
       ],
       "requires": [
         "deck"
@@ -132,10 +134,39 @@
       "title": "Check the presentation",
       "readOnly": true,
       "takes": [
+        "deck",
+        "lang"
+      ],
+      "requires": [
+        "deck"
+      ]
+    },
+    {
+      "name": "list_languages",
+      "title": "List the translations",
+      "readOnly": true,
+      "takes": [
         "deck"
       ],
       "requires": [
         "deck"
+      ]
+    },
+    {
+      "name": "get_translatable",
+      "title": "Read texts to translate",
+      "readOnly": true,
+      "takes": [
+        "deck",
+        "lang",
+        "status",
+        "slides",
+        "limit",
+        "cursor"
+      ],
+      "requires": [
+        "deck",
+        "lang"
       ]
     },
     {
@@ -260,7 +291,9 @@
         "themeColors",
         "themeCss",
         "transition",
-        "talkMinutes"
+        "talkMinutes",
+        "languages",
+        "lang"
       ],
       "requires": [
         "deck"
@@ -434,6 +467,22 @@
       "requires": [
         "deck",
         "source"
+      ]
+    },
+    {
+      "name": "set_translations",
+      "title": "Write translations",
+      "readOnly": false,
+      "takes": [
+        "deck",
+        "lang",
+        "items",
+        "draft"
+      ],
+      "requires": [
+        "deck",
+        "lang",
+        "items"
       ]
     },
     {

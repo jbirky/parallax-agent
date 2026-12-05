@@ -58,8 +58,9 @@ Or just ask: "turn my notes in talk.md into a 12-minute conference talk", "add a
 | `png-data-layers` skill | Reads the data back out of a PNG of a plot (lines, points, error bars, bars, bands; linear or log axes), checks it against the picture, and rebuilds it as a Graph or as one picture per series. Needs Python 3 with numpy, pillow and scipy, or `uv` |
 | `beamer-migration` skill | Moves a LaTeX Beamer talk into Parallax: imports it, puts its figures in (matplotlib PDFs as live graphs), fixes what didn't carry over |
 | `parallax-plugins` skill, `plugin-developer` agent | Builds a new kind of slide element as a community plugin from the template, checks it against Parallax's rules, and submits it with `submit_plugin` |
+| `translating-a-deck` skill | Translates a deck into another language, or updates stale translations: a glossary first, the texts a page at a time with math, citations and names kept, then a check that the translated text still fits, with shorter wording or a box of its own in that language. Viewers see it with `?lang=` on the share link |
 | `interactive-embeds` skill | Builds interactive and animated figures as HTML embeds with JSXGraph, D3, anime.js, three.js or p5.js, from tested templates: draggable, built click by click, readable from the back of the room |
-| MCP server | Parallax's account-level server at `/mcp`: list and make presentations, read and change slides, import matplotlib figures as live graphs (`import_plot`), check a deck and render its slides, save themes, submit plugins |
+| MCP server | Parallax's account-level server at `/mcp`: list and make presentations, read and change slides, import matplotlib figures as live graphs (`import_plot`), check a deck and render its slides, translate it (`get_translatable`, `set_translations`), save themes, submit plugins |
 
 ## The render gate
 

@@ -338,6 +338,12 @@
                 "maxLength": 100
               }
             ]
+          },
+          "lang": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 35,
+            "description": "Show the slides translated into this language: one of the presentation's translations that get_deck lists, as a code such as es or pt-BR. Leave out for the language it's written in."
           }
         },
         "required": [
@@ -375,6 +381,12 @@
             "type": "integer",
             "minimum": 1,
             "description": "The last slide to show, by number; at most 30 slides a picture"
+          },
+          "lang": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 35,
+            "description": "Show the slides translated into this language: one of the presentation's translations that get_deck lists, as a code such as es or pt-BR. Leave out for the language it's written in."
           }
         },
         "additionalProperties": false,
@@ -392,7 +404,39 @@
     {
       "name": "check_deck",
       "title": "Check the presentation",
-      "description": "Problems on every slide, found without drawing it: elements past the slide's edges, text boxes that overlap, slides with no title, too many words, text set too small, images without alt text, citations the bibliography doesn't have, content slides without speaker notes, and the slides' minutes against the talk's length. Quick: use it first when reviewing, then look with render_deck.",
+      "description": "Problems on every slide, found without drawing it: elements past the slide's edges, text boxes that overlap, slides with no title, too many words, text set too small, images without alt text, citations the bibliography doesn't have, content slides without speaker notes, and the slides' minutes against the talk's length. With lang, it checks one of its translations, and adds text boxes whose translated text likely no longer fits. Quick: use it first when reviewing, then look with render_deck.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "deck": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+          },
+          "lang": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 35,
+            "description": "Check the presentation as it reads in one of its translations, as a code such as es or pt-BR: the same checks, plus text boxes whose translated text likely no longer fits. Leave out for the language it's written in."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "deck"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_languages",
+      "title": "List the translations",
+      "description": "The language the presentation is written in, and each language it's translated into, with how many of its texts are current, drafts (machine translations nobody has reviewed), stale (the source changed since) and missing. Start here when translating.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -407,6 +451,96 @@
         "required": [
           "deck"
         ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_translatable",
+      "title": "Read texts to translate",
+      "description": "The presentation's texts to translate into one of its languages, in slide order, a page at a time: each as a line of JSON with its id, kind, status, source and any translation, under its slide's number and title, with rules for translating them. Text boxes come as Markdown, with $…$ math and [@key] citations to keep; charts', diagrams' and scores' sources come whole, with a note on what to keep. Missing and stale texts when status is left out. Write them back with set_translations.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "deck": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+          },
+          "lang": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 35,
+            "description": "One of the languages the presentation is translated into (list_languages names them)"
+          },
+          "status": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "enum": [
+                "missing",
+                "stale",
+                "draft",
+                "current"
+              ]
+            },
+            "description": "Which texts: missing (not translated), stale (translated from source text that has changed since), draft (machine translations not yet reviewed), current. Missing and stale when left out."
+          },
+          "slides": {
+            "description": "Only these slides: a number, a range such as \"3-7\", a list such as \"1,4,9-11\", or a list of numbers and ids from get_deck. Every slide (and the presentation's own title) when left out.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "array",
+                "maxItems": 200,
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 400,
+            "description": "At most this many texts (150 when left out)"
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "From an earlier answer's \"More\" line: the texts after it"
+          }
+        },
+        "required": [
+          "deck",
+          "lang"
+        ],
+        "additionalProperties": false
       },
       "annotations": {
         "readOnlyHint": true,
@@ -803,7 +937,7 @@
     {
       "name": "update_deck",
       "title": "Change the presentation",
-      "description": "Change the presentation's title, theme, font, text styles (the size of every slide's titles, headings and body text, and the headings' font and weight), its own colors over the theme's (themeColors), its stylesheet (themeCss, scoped to its slides: read get_theme first), default transition or planned talk length.",
+      "description": "Change the presentation's title, theme, font, text styles (the size of every slide's titles, headings and body text, and the headings' font and weight), its own colors over the theme's (themeColors), its stylesheet (themeCss, scoped to its slides: read get_theme first), default transition, planned talk length, the language its content is written in (lang), or the languages it is translated into (languages: removing one deletes its translations).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -863,9 +997,18 @@
               "parti",
               "downforce",
               "parallax",
+              "parallax-dark",
               "fabrica",
               "manifest",
-              "regolith"
+              "regolith",
+              "equilibrium",
+              "overtone",
+              "sheaf",
+              "cycloid",
+              "blockfall",
+              "veduta",
+              "aporia",
+              "stretto"
             ],
             "description": "Its theme: page, text and heading colors when presenting. A new theme clears themeColors unless they are given too."
           },
@@ -1070,6 +1213,28 @@
             "minimum": 1,
             "maximum": 600,
             "description": "How long the talk is meant to run, in minutes"
+          },
+          "languages": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 35
+            },
+            "description": "The languages the presentation is translated into, as BCP 47 codes ([\"es\", \"fr\"]), replacing the list: a code not there yet is added, with no translations until set_translations writes some, and a language left out is removed, DELETING every translation into it. [] removes them all. Not the language it is written in (lang)."
+          },
+          "lang": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 35
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The language the slides are written in, as a BCP 47 code (\"en\", \"es\", \"pt-BR\", \"zh-Hant\"); \"\" or null for not set. Presented pages carry it for screen readers, search, hyphenation and fonts (Chinese, Japanese, Korean, Arabic and Hebrew get a font for their script), right-to-left languages run right to left in text boxes, and translations start from it. It names the language the content is in: it translates nothing."
           }
         },
         "required": [
@@ -1858,6 +2023,108 @@
         "required": [
           "deck",
           "source"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_translations",
+      "title": "Write translations",
+      "description": "Write translations into one language, up to 300 at a time, as one change: each item { id, text } with an id from get_translatable. Text boxes take Markdown and are refused if their $…$ math or [@key] citations differ from the source's; charts', diagrams' and scores' sources are refused if they no longer read or read differently (other series, tasks or signals); labels can't be empty. Refused items are listed with why, and the rest are written. Also confirms translations (confirm: true), deletes them (remove: true), and gives an element a box of its own in the language (box). A new language is added to the presentation. Drafts by default, marked for the author to review. Viewers see a translation with ?lang= on the share link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "deck": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "The presentation: its id from list_decks or create_deck, or its exact title"
+          },
+          "lang": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 35,
+            "description": "The language these translations are in, as a BCP 47 code such as es, fr, pt-BR or zh-Hant. A language the presentation isn't translated into yet is added; its own language is refused."
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 300,
+            "description": "The translations: each { id, text } with id from get_translatable; or { id, confirm: true } to mark a translation reviewed (and current, if its source changed but it still fits), { id, remove: true } to delete one, or { id, box } to give an element a box of its own in this language.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300,
+                  "description": "The text's id from get_translatable, such as s1a2b3c.9f8e7d:content"
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 20000,
+                  "description": "The translation: Markdown for kind html (with the source's $…$ math and [@key] citations), the whole source for kind dsl, plain text otherwise"
+                },
+                "confirm": {
+                  "type": "boolean",
+                  "description": "true: mark its translation reviewed, as is"
+                },
+                "remove": {
+                  "type": "boolean",
+                  "description": "true: delete its translation"
+                },
+                "box": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "description": "Left edge in pixels on the 960×540 slide"
+                        },
+                        "y": {
+                          "type": "number",
+                          "description": "Top edge in pixels"
+                        },
+                        "width": {
+                          "type": "number",
+                          "description": "Width in pixels"
+                        },
+                        "height": {
+                          "type": "number",
+                          "description": "Height in pixels"
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Where the element sits in this language, for translated text that needs more room (the source language keeps its own box); only the fields given change, and null removes it. With an element id alone (s<slide>.<element>), or with one of its texts' ids."
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "draft": {
+            "type": "boolean",
+            "description": "Mark what is written as drafts for the author to review (true, the default, for machine translation). false only when a person gave you the wording."
+          }
+        },
+        "required": [
+          "deck",
+          "lang",
+          "items"
         ],
         "additionalProperties": false
       },
